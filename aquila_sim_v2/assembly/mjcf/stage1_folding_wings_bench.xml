@@ -1,0 +1,647 @@
+<mujoco model="stage1_folding_wings_bench">
+  <compiler meshdir="../meshes"/>
+  <include file="aquila_defaults.xml"/>
+
+  <visual>
+    <global offwidth="1280" offheight="800"/>
+    <quality shadowsize="4096"/>
+    <map znear="0.005" zfar="80" shadowclip="2.5"/>
+  </visual>
+
+  <asset>
+    <material name="mat_wing_brown" rgba="0.34 0.22 0.12 1" specular="0.18" shininess="0.28"/>
+    <material name="mat_wing_tan" rgba="0.52 0.37 0.22 1" specular="0.18" shininess="0.28"/>
+    <material name="mat_wing_tip" rgba="0.23 0.16 0.10 1" specular="0.22" shininess="0.32"/>
+    <material name="mat_dyneema" rgba="0.95 0.90 0.72 1" specular="0.10" shininess="0.20"/>
+
+    <mesh name="m_g12" file="drivetrain/gear_12t_m05.obj"/>
+    <mesh name="m_g60" file="drivetrain/gear_60t_m05.obj"/>
+    <mesh name="m_g10" file="drivetrain/gear_10t_m08.obj"/>
+    <mesh name="m_g48" file="drivetrain/gear_48t_m08.obj"/>
+    <mesh name="m_motor_stator" file="drivetrain/motor_stator_clean.obj"/>
+    <mesh name="m_motor_bell" file="drivetrain/motor_bell_clean.obj"/>
+    <mesh name="m_motor_shaft" file="drivetrain/motor_shaft_4mm.obj"/>
+    <mesh name="m_crank" file="drivetrain/crank_arm_21mm.obj"/>
+    <mesh name="m_conrod" file="drivetrain/conrod_65mm.obj"/>
+    <mesh name="m_bench_chassis" file="fold_wing/wing_bench_chassis.obj"/>
+    <mesh name="m_fold_servo" file="fold_wing/fold_servo_body.obj"/>
+    <mesh name="m_servo_horn" file="fold_wing/fold_servo_horn.obj"/>
+    <mesh name="m_rocker_l" file="fold_wing/rocker_cuff_L.obj"/>
+    <mesh name="m_root_l" file="fold_wing/wing_root_hub_L.obj"/>
+    <mesh name="m_humerus_l" file="fold_wing/wing_humerus_L.obj"/>
+    <mesh name="m_forearm_l" file="fold_wing/wing_forearm_L.obj"/>
+    <mesh name="m_alula_l" file="fold_wing/alula_L.obj"/>
+    <mesh name="m_hand_l" file="fold_wing/wing_hand_L.obj"/>
+    <mesh name="m_t1_l" file="fold_wing/feather_t1_L.obj"/>
+    <mesh name="m_t2_l" file="fold_wing/feather_t2_L.obj"/>
+    <mesh name="m_t3_l" file="fold_wing/feather_t3_L.obj"/>
+    <mesh name="m_t4_l" file="fold_wing/feather_t4_L.obj"/>
+    <mesh name="m_s1_l" file="fold_wing/feather_s1_L.obj"/>
+    <mesh name="m_s2_l" file="fold_wing/feather_s2_L.obj"/>
+    <mesh name="m_s3_l" file="fold_wing/feather_s3_L.obj"/>
+    <mesh name="m_s4_l" file="fold_wing/feather_s4_L.obj"/>
+    <mesh name="m_s5_l" file="fold_wing/feather_s5_L.obj"/>
+    <mesh name="m_p5_l" file="fold_wing/feather_p5_L.obj"/>
+    <mesh name="m_p6_l" file="fold_wing/feather_p6_L.obj"/>
+    <mesh name="m_p7_l" file="fold_wing/feather_p7_L.obj"/>
+    <mesh name="m_p8_l" file="fold_wing/feather_p8_L.obj"/>
+    <mesh name="m_p9_l" file="fold_wing/feather_p9_L.obj"/>
+    <mesh name="m_p10_l" file="fold_wing/feather_p10_L.obj"/>
+    <mesh name="m_rocker_r" file="fold_wing/rocker_cuff_R.obj"/>
+    <mesh name="m_root_r" file="fold_wing/wing_root_hub_R.obj"/>
+    <mesh name="m_humerus_r" file="fold_wing/wing_humerus_R.obj"/>
+    <mesh name="m_forearm_r" file="fold_wing/wing_forearm_R.obj"/>
+    <mesh name="m_alula_r" file="fold_wing/alula_R.obj"/>
+    <mesh name="m_hand_r" file="fold_wing/wing_hand_R.obj"/>
+    <mesh name="m_t1_r" file="fold_wing/feather_t1_R.obj"/>
+    <mesh name="m_t2_r" file="fold_wing/feather_t2_R.obj"/>
+    <mesh name="m_t3_r" file="fold_wing/feather_t3_R.obj"/>
+    <mesh name="m_t4_r" file="fold_wing/feather_t4_R.obj"/>
+    <mesh name="m_s1_r" file="fold_wing/feather_s1_R.obj"/>
+    <mesh name="m_s2_r" file="fold_wing/feather_s2_R.obj"/>
+    <mesh name="m_s3_r" file="fold_wing/feather_s3_R.obj"/>
+    <mesh name="m_s4_r" file="fold_wing/feather_s4_R.obj"/>
+    <mesh name="m_s5_r" file="fold_wing/feather_s5_R.obj"/>
+    <mesh name="m_p5_r" file="fold_wing/feather_p5_R.obj"/>
+    <mesh name="m_p6_r" file="fold_wing/feather_p6_R.obj"/>
+    <mesh name="m_p7_r" file="fold_wing/feather_p7_R.obj"/>
+    <mesh name="m_p8_r" file="fold_wing/feather_p8_R.obj"/>
+    <mesh name="m_p9_r" file="fold_wing/feather_p9_R.obj"/>
+    <mesh name="m_p10_r" file="fold_wing/feather_p10_R.obj"/>
+  </asset>
+
+  <worldbody>
+    <light pos="0.8 -1.0 1.8" dir="-0.35 0.45 -0.82" diffuse="0.96 0.96 0.96" castshadow="true"/>
+    <light pos="-0.6 0.8 1.5" dir="0.35 -0.45 -0.75" diffuse="0.38 0.38 0.42" castshadow="false"/>
+    <geom name="floor" type="plane" size="5 5 0.1" pos="0 0 0" material="mat_floor"/>
+
+    <!-- Clean Lab Wing Test Pedestal (Z = 0.52 m so 1.50 m wings flap & fold clear of table!) -->
+    <body name="pedestal_stand" pos="0 0 0">
+      <geom name="ped_base" type="cylinder" size="0.17 0.008" pos="-0.02 0 0.008" material="mat_carbon" contype="0" conaffinity="0" group="1"/>
+      <geom name="ped_mast" type="cylinder" size="0.011 0.245" pos="-0.02 0 0.253" material="mat_alu" contype="0" conaffinity="0" group="1"/>
+      <geom name="ped_head" type="cylinder" size="0.018 0.014" pos="-0.02 0 0.500" material="mat_ti" contype="0" conaffinity="0" group="1"/>
+
+      <body name="bench_rig" pos="0 0 0.520">
+        <geom name="chassis_geom" class="mech_visual" mesh="m_bench_chassis" material="mat_carbon"/>
+
+      <!-- ==================== L 24:1 POWERTRAIN + Z-FOLD FEATHERED WING ==================== -->
+      <geom name="firewall_l" type="box" size="0.0015 0.0220 0.0365" pos="0.033000 0.030000 -0.0595" material="mat_carbon" contype="0" conaffinity="0" group="1"/>
+      <geom name="mount_flange_l" type="cylinder" size="0.0145 0.0020" euler="0 1.5707963 0" pos="0.033000 0.028000 -0.028857" material="mat_alu" contype="0" conaffinity="0" group="1"/>
+      <geom name="stator_l" type="mesh" mesh="m_motor_stator" material="mat_copper" pos="0.027500 0.028000 -0.028857" contype="0" conaffinity="0" group="1"/>
+      <geom name="post_mot_l" type="cylinder" size="0.0040 0.0015" euler="0 1.5707963 0" pos="0.033000 0.042000 -0.028857" contype="0" conaffinity="0" group="1" material="mat_ti"/>
+      <geom name="brg_lay_l" type="cylinder" size="0.0042 0.0015" euler="0 1.5707963 0" pos="0.031750 0.016500 -0.042705" contype="0" conaffinity="0" group="1" material="mat_alu"/>
+      <geom name="brg_o2_l" type="cylinder" size="0.0055 0.0043" euler="0 1.5707963 0" pos="0.028750 0.010084 -0.065000" contype="0" conaffinity="0" group="1" material="mat_alu"/>
+      <geom name="sh_col_l" type="box" size="0.0030 0.0045 0.0490" pos="0.004000 0.050000 -0.0490" material="mat_carbon" contype="0" conaffinity="0" group="1"/>
+      <geom name="sh_brg_l" type="cylinder" size="0.0048 0.0055" euler="0 1.5707963 0" pos="0.009500 0.050000 0.000000" contype="0" conaffinity="0" group="1" material="mat_alu"/>
+      <geom name="pin_o4_l" type="cylinder" size="0.0026 0.0045" euler="0 1.5707963 0" pos="0.012000 0.050000 0.000000" material="mat_steel" contype="0" conaffinity="0" group="1"/>
+
+      <body name="motor_l" pos="0.027500 0.028000 -0.028857">
+        <joint name="motor_l_joint" type="hinge" axis="1 0 0"/>
+        <inertial pos="0.016 0 0" mass="0.022" diaginertia="0.000014 0.000010 0.000010"/>
+        <geom name="bell_l" class="mech_visual" mesh="m_motor_bell" material="mat_bell"/>
+        <geom name="mshaft_l" class="mech_visual" mesh="m_motor_shaft" material="mat_steel"/>
+        <geom name="g12_l" class="mech_visual" mesh="m_g12" material="mat_brass" euler="-2.263849 0 0"/>
+      </body>
+
+      <body name="layshaft_l" pos="0.020500 0.016500 -0.042705">
+        <joint name="layshaft_l_joint" type="hinge" axis="1 0 0"/>
+        <inertial pos="0.0035 0 0" mass="0.015" diaginertia="0.000007 0.000004 0.000004"/>
+        <geom name="lay_rod_l" type="cylinder" size="0.0020 0.0075" euler="0 1.5707963 0" pos="0.003500 0 0" material="mat_steel" contype="0" conaffinity="0" group="1"/>
+        <geom name="g60_l" class="mech_visual" mesh="m_g60" material="mat_pom" pos="0.007000 0 0" euler="0.930104 0 0"/>
+        <geom name="g10_l" class="mech_visual" mesh="m_g10" material="mat_steel" pos="0 0 0" euler="-1.851000 0 0"/>
+      </body>
+
+      <body name="crank_l" pos="0.012000 0.010084 -0.065000">
+        <joint name="crank_l_joint" type="hinge" axis="1 0 0"/>
+        <inertial pos="0.004 0 -0.008" mass="0.024" diaginertia="0.000016 0.000011 0.000011"/>
+        <geom name="crk_rod_l" type="cylinder" size="0.0040 0.0080" euler="0 1.5707963 0" pos="0.004250 0 0" material="mat_steel" contype="0" conaffinity="0" group="1"/>
+        <geom name="g48_l" class="mech_visual" mesh="m_g48" material="mat_alu" pos="0.008500 0 0" euler="1.356042 0 0"/>
+        <geom name="crk_arm_l" class="mech_visual" mesh="m_crank" material="mat_ti"/>
+        <body name="conrod_l" pos="0 0 -0.020779">
+          <joint name="conrod_l_joint" type="hinge" axis="1 0 0"/>
+          <inertial pos="0 0 0.0325" mass="0.012" diaginertia="0.000006 0.000006 0.000001"/>
+          <geom name="conrod_geom_l" class="mech_visual" mesh="m_conrod" material="mat_carbon"/>
+        </body>
+      </body>
+
+      <body name="rocker_l" pos="0.012000 0.050000 0.000000">
+        <joint name="rocker_l_joint" type="hinge" axis="1 0 0"/>
+        <inertial pos="0 0.020 -0.005" mass="0.015" diaginertia="0.00002 0.00001 0.00002"/>
+        <geom name="rocker_cuff_l" class="mech_visual" mesh="m_rocker_l" material="mat_alu"/>
+
+        <!-- Root Hub with Active Root Twist Servo + Visible Wing-Fold Servo & Brass Horn -->
+        <body name="wing_root_l" pos="-0.0120 0.0250 0" euler="0.479965 0 0">
+          <joint name="twist_l_joint" type="hinge" axis="0 1 0" range="-0.22 0.22" limited="true" armature="0.0005" damping="0.04"/>
+          <inertial pos="0 0.015 0" mass="0.012" diaginertia="1e-5 1e-5 1e-5"/>
+          <geom name="wing_root_geom_l" class="mech_visual" mesh="m_root_l" material="mat_carbon"/>
+          <geom name="fold_servo_l" class="mech_visual" mesh="m_fold_servo" pos="0.012 0.0060 0.015" material="mat_alu"/>
+          <site name="site_root_idler_l" pos="+0.018 0.0180 +0.014" size="0.0022" material="mat_ti"/>
+
+          <body name="fold_servo_horn_l" pos="0.012 0.0060 0.028" euler="0 0 -0.650">
+            <joint name="fold_horn_l_joint" type="hinge" axis="0 0 1" armature="0.0002" damping="0.002"/>
+            <inertial pos="0.015 0 0" mass="0.003" diaginertia="2e-6 2e-6 2e-6"/>
+            <geom name="fold_horn_geom_l" class="mech_visual" mesh="m_servo_horn" material="mat_brass"/>
+            <site name="site_horn_tip_l" pos="0.031 0 0" size="0.0022" material="mat_brass"/>
+          </body>
+
+          <!-- SEGMENT 1: Humerus (0 -> 195 mm, sweeps backward 0 -> +82 deg) -->
+          <body name="wing_humerus_l" pos="0 0.0300 +0.001">
+            <joint name="shoulder_sweep_l_joint" type="hinge" axis="0 0 1" range="0 1.431170" limited="true" armature="0.0012" damping="0.012"/>
+            <inertial pos="-0.01 0.095 0" mass="0.025" diaginertia="0.00016 0.00003 0.00018"/>
+            <geom name="wing_hum_geom_l" class="mech_visual" mesh="m_humerus_l" material="mat_wing_brown"/>
+            <site name="site_hum_clevis_l" pos="+0.030 0.0550 +0.014" size="0.0020" material="mat_ti"/>
+            <site name="site_hum_elbow_idler_l" pos="+0.022 0.1750 +0.013" size="0.0020" material="mat_ti"/>
+            <site name="cable_humerus_anchor_l" pos="-0.008 0.0120 +0.008" size="0.0018" material="mat_brass"/>
+            <site name="site_elbow_l" pos="0 0.1950 0" size="0.0010" rgba="0 0 0 0" group="3"/>
+
+            <!-- Inner Humerus Tertial/Covert Feathers T1..T3 -->
+            <body name="feather_t1_l" pos="-0.0100 0.0240 -0.0084" euler="0 0 -0.034907">
+              <joint name="t1_l_joint" type="hinge" axis="0 0 1" armature="0.00018" damping="0.0008"/>
+              <inertial pos="-0.0666 0 0" mass="0.0018" diaginertia="2e-6 6e-6 8e-6"/>
+              <geom name="t1_geom_l" class="mech_visual" mesh="m_t1_l" material="mat_wing_brown"/>
+              <site name="site_t1_horn_l" pos="+0.003 -0.0080 +0.0095" size="0.0016" material="mat_brass"/>
+              <site name="site_t1_tip_l" pos="-0.1480 0 0" size="0.0010" rgba="0 0 0 0" group="3"/>
+            </body>
+            <body name="feather_t2_l" pos="-0.0100 0.0700 -0.0072" euler="0 0 -0.069813">
+              <joint name="t2_l_joint" type="hinge" axis="0 0 1" armature="0.00018" damping="0.0008"/>
+              <inertial pos="-0.0679 0 0" mass="0.0018" diaginertia="2e-6 6e-6 8e-6"/>
+              <geom name="t2_geom_l" class="mech_visual" mesh="m_t2_l" material="mat_wing_brown"/>
+              <site name="site_t2_horn_l" pos="+0.003 -0.0080 +0.0095" size="0.0016" material="mat_brass"/>
+              <site name="site_t2_tip_l" pos="-0.1510 0 0" size="0.0010" rgba="0 0 0 0" group="3"/>
+            </body>
+            <body name="feather_t3_l" pos="-0.0100 0.1160 -0.0059" euler="0 0 -0.104720">
+              <joint name="t3_l_joint" type="hinge" axis="0 0 1" armature="0.00018" damping="0.0008"/>
+              <inertial pos="-0.0693 0 0" mass="0.0018" diaginertia="2e-6 6e-6 8e-6"/>
+              <geom name="t3_geom_l" class="mech_visual" mesh="m_t3_l" material="mat_wing_brown"/>
+              <site name="site_t3_horn_l" pos="+0.003 -0.0080 +0.0095" size="0.0016" material="mat_brass"/>
+              <site name="site_t3_tip_l" pos="-0.1540 0 0" size="0.0010" rgba="0 0 0 0" group="3"/>
+            </body>
+            <body name="feather_t4_l" pos="-0.0100 0.1620 -0.0046" euler="0 0 -0.139626">
+              <joint name="t4_l_joint" type="hinge" axis="0 0 1" armature="0.00018" damping="0.0008"/>
+              <inertial pos="-0.0707 0 0" mass="0.0018" diaginertia="2e-6 6e-6 8e-6"/>
+              <geom name="t4_geom_l" class="mech_visual" mesh="m_t4_l" material="mat_wing_brown"/>
+              <site name="site_t4_horn_l" pos="+0.003 -0.0080 +0.0095" size="0.0016" material="mat_brass"/>
+              <site name="site_t4_tip_l" pos="-0.1570 0 0" size="0.0010" rgba="0 0 0 0" group="3"/>
+            </body>
+
+            <!-- SEGMENT 2: Forearm (0 -> 180 mm, folds forward 0 -> +160 deg relative to humerus!) -->
+            <body name="wing_forearm_l" pos="0 0.1950 +0.0030">
+              <joint name="elbow_fold_l_joint" type="hinge" axis="0 0 -1" range="-0.02 2.812527" limited="true" armature="0.0008" damping="0.008"/>
+              <inertial pos="-0.01 0.090 0" mass="0.022" diaginertia="0.00014 0.00003 0.00016"/>
+              <geom name="wing_for_geom_l" class="mech_visual" mesh="m_forearm_l" material="mat_wing_tan"/>
+              <site name="site_for_bellcrank_l" pos="+0.020 0.0280 +0.012" size="0.0020" material="mat_ti"/>
+              <site name="cable_elbow_anchor_l" pos="-0.008 0.0060 +0.009" size="0.0018" material="mat_brass"/>
+              <site name="site_wrist_l" pos="0 0.1800 0" size="0.0010" rgba="0 0 0 0" group="3"/>
+
+              <!-- Active Leading-Edge Alula Thumb Slot -->
+              <body name="alula_l" pos="+0.024 0.1450 +0.006">
+                <joint name="alula_l_joint" type="hinge" axis="0 1 0" range="0 0.44" limited="true" armature="0.0002" damping="0.006"/>
+                <inertial pos="0 0.030 0" mass="0.003" diaginertia="3e-6 2e-6 4e-6"/>
+                <geom name="alula_geom_l" class="mech_visual" mesh="m_alula_l" material="mat_wing_tan"/>
+              </body>
+
+              <!-- Forearm Secondary Feathers S1..S4 (individual staggered hinges) -->
+              <body name="feather_s1_l" pos="-0.0100 0.0150 -0.0034" euler="0 0 -0.174533">
+                <joint name="s1_l_joint" type="hinge" axis="0 0 1" armature="0.00018" damping="0.0008"/>
+                <inertial pos="-0.0720 0 0" mass="0.0016" diaginertia="2e-6 6e-6 8e-6"/>
+                <geom name="s1_geom_l" class="mech_visual" mesh="m_s1_l" material="mat_wing_brown"/>
+                <site name="site_s1_horn_l" pos="+0.003 -0.0080 +0.0095" size="0.0016" material="mat_brass"/>
+                <site name="site_s1_tip_l" pos="-0.1600 0 0" size="0.0010" rgba="0 0 0 0" group="3"/>
+              </body>
+              <body name="feather_s2_l" pos="-0.0100 0.0520 -0.0022" euler="0 0 -0.209440">
+                <joint name="s2_l_joint" type="hinge" axis="0 0 1" armature="0.00018" damping="0.0008"/>
+                <inertial pos="-0.0738 0 0" mass="0.0016" diaginertia="2e-6 6e-6 8e-6"/>
+                <geom name="s2_geom_l" class="mech_visual" mesh="m_s2_l" material="mat_wing_brown"/>
+                <site name="site_s2_horn_l" pos="+0.003 -0.0080 +0.0095" size="0.0016" material="mat_brass"/>
+                <site name="site_s2_tip_l" pos="-0.1640 0 0" size="0.0010" rgba="0 0 0 0" group="3"/>
+              </body>
+              <body name="feather_s3_l" pos="-0.0090 0.0890 -0.0009" euler="0 0 -0.261799">
+                <joint name="s3_l_joint" type="hinge" axis="0 0 1" armature="0.00018" damping="0.0008"/>
+                <inertial pos="-0.0756 0 0" mass="0.0016" diaginertia="2e-6 6e-6 8e-6"/>
+                <geom name="s3_geom_l" class="mech_visual" mesh="m_s3_l" material="mat_wing_brown"/>
+                <site name="site_s3_horn_l" pos="+0.003 -0.0080 +0.0095" size="0.0016" material="mat_brass"/>
+                <site name="site_s3_tip_l" pos="-0.1680 0 0" size="0.0010" rgba="0 0 0 0" group="3"/>
+              </body>
+              <body name="feather_s4_l" pos="-0.0080 0.1260 0.0003" euler="0 0 -0.314159">
+                <joint name="s4_l_joint" type="hinge" axis="0 0 1" armature="0.00018" damping="0.0008"/>
+                <inertial pos="-0.0774 0 0" mass="0.0016" diaginertia="2e-6 6e-6 8e-6"/>
+                <geom name="s4_geom_l" class="mech_visual" mesh="m_s4_l" material="mat_wing_brown"/>
+                <site name="site_s4_horn_l" pos="+0.003 -0.0080 +0.0095" size="0.0016" material="mat_brass"/>
+                <site name="site_s4_tip_l" pos="-0.1720 0 0" size="0.0010" rgba="0 0 0 0" group="3"/>
+              </body>
+              <body name="feather_s5_l" pos="-0.0080 0.1630 0.0016" euler="0 0 -0.383972">
+                <joint name="s5_l_joint" type="hinge" axis="0 0 1" armature="0.00018" damping="0.0008"/>
+                <inertial pos="-0.0783 0 0" mass="0.0016" diaginertia="2e-6 6e-6 8e-6"/>
+                <geom name="s5_geom_l" class="mech_visual" mesh="m_s5_l" material="mat_wing_brown"/>
+                <site name="site_s5_horn_l" pos="+0.003 -0.0080 +0.0095" size="0.0016" material="mat_brass"/>
+                <site name="site_s5_tip_l" pos="-0.1740 0 0" size="0.0010" rgba="0 0 0 0" group="3"/>
+              </body>
+
+              <!-- SEGMENT 3: Hand / Carpometacarpus (0 -> 115 mm, Z-folds back 0 -> +166 deg!) -->
+              <body name="wing_hand_l" pos="0 0.1800 +0.0025">
+                <joint name="wrist_fold_l_joint" type="hinge" axis="0 0 1" range="-0.02 2.917247" limited="true" armature="0.0006" damping="0.006"/>
+                <inertial pos="0 0.055 0" mass="0.016" diaginertia="0.00006 0.00002 0.00007"/>
+                <geom name="wing_hnd_geom_l" class="mech_visual" mesh="m_hand_l" material="mat_wing_brown"/>
+                <site name="site_hnd_bellcrank_l" pos="+0.016 0.0220 +0.011" size="0.0020" material="mat_ti"/>
+                <site name="cable_wrist_anchor_l" pos="-0.008 0.0050 +0.005" size="0.0018" material="mat_brass"/>
+
+                <!-- Slotted Outer Primary Feathers P6..P10 (fan wide to 1.50 m -> stack flush back when folded!) -->
+                <body name="feather_p5_l" pos="-0.0090 0.0100 0.0029" euler="0 0 -0.471239">
+                  <joint name="p5_l_joint" type="hinge" axis="0 0 1" armature="0.00018" damping="0.0008"/>
+                  <inertial pos="-0.0792 0 0" mass="0.0014" diaginertia="2e-6 6e-6 8e-6"/>
+                  <geom name="p5_geom_l" class="mech_visual" mesh="m_p5_l" material="mat_wing_tip"/>
+                  <site name="site_p5_horn_l" pos="+0.003 -0.0080 +0.0095" size="0.0016" material="mat_brass"/>
+                  <site name="site_p5_tip_l" pos="-0.1760 0 0" size="0.0010" rgba="0 0 0 0" group="3"/>
+                </body>
+                <body name="feather_p6_l" pos="-0.0080 0.0290 0.0041" euler="0 0 -0.610865">
+                  <joint name="p6_l_joint" type="hinge" axis="0 0 1" armature="0.00018" damping="0.0008"/>
+                  <inertial pos="-0.0819 0 0" mass="0.0014" diaginertia="2e-6 6e-6 8e-6"/>
+                  <geom name="p6_geom_l" class="mech_visual" mesh="m_p6_l" material="mat_wing_tip"/>
+                  <site name="site_p6_horn_l" pos="+0.003 -0.0080 +0.0095" size="0.0016" material="mat_brass"/>
+                  <site name="site_p6_tip_l" pos="-0.1820 0 0" size="0.0010" rgba="0 0 0 0" group="3"/>
+                </body>
+                <body name="feather_p7_l" pos="-0.0070 0.0480 0.0053" euler="0 0 -0.802851">
+                  <joint name="p7_l_joint" type="hinge" axis="0 0 1" armature="0.00018" damping="0.0008"/>
+                  <inertial pos="-0.0846 0 0" mass="0.0014" diaginertia="2e-6 6e-6 8e-6"/>
+                  <geom name="p7_geom_l" class="mech_visual" mesh="m_p7_l" material="mat_wing_tip"/>
+                  <site name="site_p7_horn_l" pos="+0.003 -0.0080 +0.0095" size="0.0016" material="mat_brass"/>
+                  <site name="site_p7_tip_l" pos="-0.1880 0 0" size="0.0010" rgba="0 0 0 0" group="3"/>
+                </body>
+                <body name="feather_p8_l" pos="-0.0060 0.0670 0.0066" euler="0 0 -1.029744">
+                  <joint name="p8_l_joint" type="hinge" axis="0 0 1" armature="0.00018" damping="0.0008"/>
+                  <inertial pos="-0.0873 0 0" mass="0.0014" diaginertia="2e-6 6e-6 8e-6"/>
+                  <geom name="p8_geom_l" class="mech_visual" mesh="m_p8_l" material="mat_wing_tip"/>
+                  <site name="site_p8_horn_l" pos="+0.003 -0.0080 +0.0095" size="0.0016" material="mat_brass"/>
+                  <site name="site_p8_tip_l" pos="-0.1940 0 0" size="0.0010" rgba="0 0 0 0" group="3"/>
+                </body>
+                <body name="feather_p9_l" pos="-0.0040 0.0850 0.0078" euler="0 0 -1.256637">
+                  <joint name="p9_l_joint" type="hinge" axis="0 0 1" armature="0.00018" damping="0.0008"/>
+                  <inertial pos="-0.0833 0 0" mass="0.0014" diaginertia="2e-6 6e-6 8e-6"/>
+                  <geom name="p9_geom_l" class="mech_visual" mesh="m_p9_l" material="mat_wing_tip"/>
+                  <site name="site_p9_horn_l" pos="+0.003 -0.0080 +0.0095" size="0.0016" material="mat_brass"/>
+                  <site name="site_p9_tip_l" pos="-0.1850 0 0" size="0.0010" rgba="0 0 0 0" group="3"/>
+                </body>
+                <body name="feather_p10_l" pos="-0.0030 0.1020 0.0091" euler="0 0 -1.466077">
+                  <joint name="p10_l_joint" type="hinge" axis="0 0 1" armature="0.00018" damping="0.0008"/>
+                  <inertial pos="-0.0761 0 0" mass="0.0014" diaginertia="2e-6 6e-6 8e-6"/>
+                  <geom name="p10_geom_l" class="mech_visual" mesh="m_p10_l" material="mat_wing_tip"/>
+                  <site name="site_p10_horn_l" pos="+0.003 -0.0080 +0.0095" size="0.0016" material="mat_brass"/>
+                  <site name="site_p10_tip_l" pos="-0.1690 0 0" size="0.0010" rgba="0 0 0 0" group="3"/>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+      <!-- ==================== R 24:1 POWERTRAIN + Z-FOLD FEATHERED WING ==================== -->
+      <geom name="firewall_r" type="box" size="0.0015 0.0220 0.0365" pos="0.008000 -0.030000 -0.0595" material="mat_carbon" contype="0" conaffinity="0" group="1"/>
+      <geom name="mount_flange_r" type="cylinder" size="0.0145 0.0020" euler="0 1.5707963 0" pos="0.008000 -0.028000 -0.028857" material="mat_alu" contype="0" conaffinity="0" group="1"/>
+      <geom name="stator_r" type="mesh" mesh="m_motor_stator" material="mat_copper" pos="0.002500 -0.028000 -0.028857" contype="0" conaffinity="0" group="1"/>
+      <geom name="post_mot_r" type="cylinder" size="0.0040 0.0015" euler="0 1.5707963 0" pos="0.008000 -0.042000 -0.028857" contype="0" conaffinity="0" group="1" material="mat_ti"/>
+      <geom name="brg_lay_r" type="cylinder" size="0.0042 0.0015" euler="0 1.5707963 0" pos="0.006750 -0.016500 -0.042705" contype="0" conaffinity="0" group="1" material="mat_alu"/>
+      <geom name="brg_o2_r" type="cylinder" size="0.0055 0.0043" euler="0 1.5707963 0" pos="0.003750 -0.010084 -0.065000" contype="0" conaffinity="0" group="1" material="mat_alu"/>
+      <geom name="sh_col_r" type="box" size="0.0030 0.0045 0.0490" pos="-0.020000 -0.050000 -0.0490" material="mat_carbon" contype="0" conaffinity="0" group="1"/>
+      <geom name="sh_brg_r" type="cylinder" size="0.0048 0.0025" euler="0 1.5707963 0" pos="-0.017500 -0.050000 0.000000" contype="0" conaffinity="0" group="1" material="mat_alu"/>
+      <geom name="pin_o4_r" type="cylinder" size="0.0026 0.0045" euler="0 1.5707963 0" pos="-0.012000 -0.050000 0.000000" material="mat_steel" contype="0" conaffinity="0" group="1"/>
+
+      <body name="motor_r" pos="0.002500 -0.028000 -0.028857">
+        <joint name="motor_r_joint" type="hinge" axis="-1 0 0"/>
+        <inertial pos="0.016 0 0" mass="0.022" diaginertia="0.000014 0.000010 0.000010"/>
+        <geom name="bell_r" class="mech_visual" mesh="m_motor_bell" material="mat_bell"/>
+        <geom name="mshaft_r" class="mech_visual" mesh="m_motor_shaft" material="mat_steel"/>
+        <geom name="g12_r" class="mech_visual" mesh="m_g12" material="mat_brass" euler="-0.877744 0 0"/>
+      </body>
+
+      <body name="layshaft_r" pos="-0.004500 -0.016500 -0.042705">
+        <joint name="layshaft_r_joint" type="hinge" axis="-1 0 0"/>
+        <inertial pos="0.0035 0 0" mass="0.015" diaginertia="0.000007 0.000004 0.000004"/>
+        <geom name="lay_rod_r" type="cylinder" size="0.0020 0.0075" euler="0 1.5707963 0" pos="0.003500 0 0" material="mat_steel" contype="0" conaffinity="0" group="1"/>
+        <geom name="g60_r" class="mech_visual" mesh="m_g60" material="mat_pom" pos="0.007000 0 0" euler="2.316209 0 0"/>
+        <geom name="g10_r" class="mech_visual" mesh="m_g10" material="mat_steel" pos="0 0 0" euler="-1.290593 0 0"/>
+      </body>
+
+      <body name="crank_r" pos="-0.012000 -0.010084 -0.065000">
+        <joint name="crank_r_joint" type="hinge" axis="-1 0 0"/>
+        <inertial pos="0.004 0 -0.008" mass="0.024" diaginertia="0.000016 0.000011 0.000011"/>
+        <geom name="crk_rod_r" type="cylinder" size="0.0040 0.0080" euler="0 1.5707963 0" pos="0.003750 0 0" material="mat_steel" contype="0" conaffinity="0" group="1"/>
+        <geom name="g48_r" class="mech_visual" mesh="m_g48" material="mat_alu" pos="0.007500 0 0" euler="1.916450 0 0"/>
+        <geom name="crk_arm_r" class="mech_visual" mesh="m_crank" material="mat_ti"/>
+        <body name="conrod_r" pos="0 0 -0.020779">
+          <joint name="conrod_r_joint" type="hinge" axis="-1 0 0"/>
+          <inertial pos="0 0 0.0325" mass="0.012" diaginertia="0.000006 0.000006 0.000001"/>
+          <geom name="conrod_geom_r" class="mech_visual" mesh="m_conrod" material="mat_carbon"/>
+        </body>
+      </body>
+
+      <body name="rocker_r" pos="-0.012000 -0.050000 0.000000">
+        <joint name="rocker_r_joint" type="hinge" axis="-1 0 0"/>
+        <inertial pos="0 -0.020 -0.005" mass="0.015" diaginertia="0.00002 0.00001 0.00002"/>
+        <geom name="rocker_cuff_r" class="mech_visual" mesh="m_rocker_r" material="mat_alu"/>
+
+        <!-- Root Hub with Active Root Twist Servo + Visible Wing-Fold Servo & Brass Horn -->
+        <body name="wing_root_r" pos="0.0120 -0.0250 0" euler="-0.479965 0 0">
+          <joint name="twist_r_joint" type="hinge" axis="0 -1 0" range="-0.22 0.22" limited="true" armature="0.0005" damping="0.04"/>
+          <inertial pos="0 -0.015 0" mass="0.012" diaginertia="1e-5 1e-5 1e-5"/>
+          <geom name="wing_root_geom_r" class="mech_visual" mesh="m_root_r" material="mat_carbon"/>
+          <geom name="fold_servo_r" class="mech_visual" mesh="m_fold_servo" pos="0.012 -0.0060 0.015" material="mat_alu"/>
+          <site name="site_root_idler_r" pos="+0.018 -0.0180 +0.014" size="0.0022" material="mat_ti"/>
+
+          <body name="fold_servo_horn_r" pos="0.012 -0.0060 0.028" euler="0 0 0.650">
+            <joint name="fold_horn_r_joint" type="hinge" axis="0 0 -1" armature="0.0002" damping="0.002"/>
+            <inertial pos="0.015 0 0" mass="0.003" diaginertia="2e-6 2e-6 2e-6"/>
+            <geom name="fold_horn_geom_r" class="mech_visual" mesh="m_servo_horn" material="mat_brass"/>
+            <site name="site_horn_tip_r" pos="0.031 0 0" size="0.0022" material="mat_brass"/>
+          </body>
+
+          <!-- SEGMENT 1: Humerus (0 -> 195 mm, sweeps backward 0 -> +82 deg) -->
+          <body name="wing_humerus_r" pos="0 -0.0300 +0.001">
+            <joint name="shoulder_sweep_r_joint" type="hinge" axis="0 0 -1" range="0 1.431170" limited="true" armature="0.0012" damping="0.012"/>
+            <inertial pos="-0.01 -0.095 0" mass="0.025" diaginertia="0.00016 0.00003 0.00018"/>
+            <geom name="wing_hum_geom_r" class="mech_visual" mesh="m_humerus_r" material="mat_wing_brown"/>
+            <site name="site_hum_clevis_r" pos="+0.030 -0.0550 +0.014" size="0.0020" material="mat_ti"/>
+            <site name="site_hum_elbow_idler_r" pos="+0.022 -0.1750 +0.013" size="0.0020" material="mat_ti"/>
+            <site name="cable_humerus_anchor_r" pos="-0.008 -0.0120 +0.008" size="0.0018" material="mat_brass"/>
+            <site name="site_elbow_r" pos="0 -0.1950 0" size="0.0010" rgba="0 0 0 0" group="3"/>
+
+            <!-- Inner Humerus Tertial/Covert Feathers T1..T3 -->
+            <body name="feather_t1_r" pos="-0.0100 -0.0240 -0.0084" euler="0 0 0.034907">
+              <joint name="t1_r_joint" type="hinge" axis="0 0 -1" armature="0.00018" damping="0.0008"/>
+              <inertial pos="-0.0666 0 0" mass="0.0018" diaginertia="2e-6 6e-6 8e-6"/>
+              <geom name="t1_geom_r" class="mech_visual" mesh="m_t1_r" material="mat_wing_brown"/>
+              <site name="site_t1_horn_r" pos="+0.003 0.0080 +0.0095" size="0.0016" material="mat_brass"/>
+              <site name="site_t1_tip_r" pos="-0.1480 0 0" size="0.0010" rgba="0 0 0 0" group="3"/>
+            </body>
+            <body name="feather_t2_r" pos="-0.0100 -0.0700 -0.0072" euler="0 0 0.069813">
+              <joint name="t2_r_joint" type="hinge" axis="0 0 -1" armature="0.00018" damping="0.0008"/>
+              <inertial pos="-0.0679 0 0" mass="0.0018" diaginertia="2e-6 6e-6 8e-6"/>
+              <geom name="t2_geom_r" class="mech_visual" mesh="m_t2_r" material="mat_wing_brown"/>
+              <site name="site_t2_horn_r" pos="+0.003 0.0080 +0.0095" size="0.0016" material="mat_brass"/>
+              <site name="site_t2_tip_r" pos="-0.1510 0 0" size="0.0010" rgba="0 0 0 0" group="3"/>
+            </body>
+            <body name="feather_t3_r" pos="-0.0100 -0.1160 -0.0059" euler="0 0 0.104720">
+              <joint name="t3_r_joint" type="hinge" axis="0 0 -1" armature="0.00018" damping="0.0008"/>
+              <inertial pos="-0.0693 0 0" mass="0.0018" diaginertia="2e-6 6e-6 8e-6"/>
+              <geom name="t3_geom_r" class="mech_visual" mesh="m_t3_r" material="mat_wing_brown"/>
+              <site name="site_t3_horn_r" pos="+0.003 0.0080 +0.0095" size="0.0016" material="mat_brass"/>
+              <site name="site_t3_tip_r" pos="-0.1540 0 0" size="0.0010" rgba="0 0 0 0" group="3"/>
+            </body>
+            <body name="feather_t4_r" pos="-0.0100 -0.1620 -0.0046" euler="0 0 0.139626">
+              <joint name="t4_r_joint" type="hinge" axis="0 0 -1" armature="0.00018" damping="0.0008"/>
+              <inertial pos="-0.0707 0 0" mass="0.0018" diaginertia="2e-6 6e-6 8e-6"/>
+              <geom name="t4_geom_r" class="mech_visual" mesh="m_t4_r" material="mat_wing_brown"/>
+              <site name="site_t4_horn_r" pos="+0.003 0.0080 +0.0095" size="0.0016" material="mat_brass"/>
+              <site name="site_t4_tip_r" pos="-0.1570 0 0" size="0.0010" rgba="0 0 0 0" group="3"/>
+            </body>
+
+            <!-- SEGMENT 2: Forearm (0 -> 180 mm, folds forward 0 -> +160 deg relative to humerus!) -->
+            <body name="wing_forearm_r" pos="0 -0.1950 +0.0030">
+              <joint name="elbow_fold_r_joint" type="hinge" axis="0 0 1" range="-0.02 2.812527" limited="true" armature="0.0008" damping="0.008"/>
+              <inertial pos="-0.01 -0.090 0" mass="0.022" diaginertia="0.00014 0.00003 0.00016"/>
+              <geom name="wing_for_geom_r" class="mech_visual" mesh="m_forearm_r" material="mat_wing_tan"/>
+              <site name="site_for_bellcrank_r" pos="+0.020 -0.0280 +0.012" size="0.0020" material="mat_ti"/>
+              <site name="cable_elbow_anchor_r" pos="-0.008 -0.0060 +0.009" size="0.0018" material="mat_brass"/>
+              <site name="site_wrist_r" pos="0 -0.1800 0" size="0.0010" rgba="0 0 0 0" group="3"/>
+
+              <!-- Active Leading-Edge Alula Thumb Slot -->
+              <body name="alula_r" pos="+0.024 -0.1450 +0.006">
+                <joint name="alula_r_joint" type="hinge" axis="0 -1 0" range="0 0.44" limited="true" armature="0.0002" damping="0.006"/>
+                <inertial pos="0 -0.030 0" mass="0.003" diaginertia="3e-6 2e-6 4e-6"/>
+                <geom name="alula_geom_r" class="mech_visual" mesh="m_alula_r" material="mat_wing_tan"/>
+              </body>
+
+              <!-- Forearm Secondary Feathers S1..S4 (individual staggered hinges) -->
+              <body name="feather_s1_r" pos="-0.0100 -0.0150 -0.0034" euler="0 0 0.174533">
+                <joint name="s1_r_joint" type="hinge" axis="0 0 -1" armature="0.00018" damping="0.0008"/>
+                <inertial pos="-0.0720 0 0" mass="0.0016" diaginertia="2e-6 6e-6 8e-6"/>
+                <geom name="s1_geom_r" class="mech_visual" mesh="m_s1_r" material="mat_wing_brown"/>
+                <site name="site_s1_horn_r" pos="+0.003 0.0080 +0.0095" size="0.0016" material="mat_brass"/>
+                <site name="site_s1_tip_r" pos="-0.1600 0 0" size="0.0010" rgba="0 0 0 0" group="3"/>
+              </body>
+              <body name="feather_s2_r" pos="-0.0100 -0.0520 -0.0022" euler="0 0 0.209440">
+                <joint name="s2_r_joint" type="hinge" axis="0 0 -1" armature="0.00018" damping="0.0008"/>
+                <inertial pos="-0.0738 0 0" mass="0.0016" diaginertia="2e-6 6e-6 8e-6"/>
+                <geom name="s2_geom_r" class="mech_visual" mesh="m_s2_r" material="mat_wing_brown"/>
+                <site name="site_s2_horn_r" pos="+0.003 0.0080 +0.0095" size="0.0016" material="mat_brass"/>
+                <site name="site_s2_tip_r" pos="-0.1640 0 0" size="0.0010" rgba="0 0 0 0" group="3"/>
+              </body>
+              <body name="feather_s3_r" pos="-0.0090 -0.0890 -0.0009" euler="0 0 0.261799">
+                <joint name="s3_r_joint" type="hinge" axis="0 0 -1" armature="0.00018" damping="0.0008"/>
+                <inertial pos="-0.0756 0 0" mass="0.0016" diaginertia="2e-6 6e-6 8e-6"/>
+                <geom name="s3_geom_r" class="mech_visual" mesh="m_s3_r" material="mat_wing_brown"/>
+                <site name="site_s3_horn_r" pos="+0.003 0.0080 +0.0095" size="0.0016" material="mat_brass"/>
+                <site name="site_s3_tip_r" pos="-0.1680 0 0" size="0.0010" rgba="0 0 0 0" group="3"/>
+              </body>
+              <body name="feather_s4_r" pos="-0.0080 -0.1260 0.0003" euler="0 0 0.314159">
+                <joint name="s4_r_joint" type="hinge" axis="0 0 -1" armature="0.00018" damping="0.0008"/>
+                <inertial pos="-0.0774 0 0" mass="0.0016" diaginertia="2e-6 6e-6 8e-6"/>
+                <geom name="s4_geom_r" class="mech_visual" mesh="m_s4_r" material="mat_wing_brown"/>
+                <site name="site_s4_horn_r" pos="+0.003 0.0080 +0.0095" size="0.0016" material="mat_brass"/>
+                <site name="site_s4_tip_r" pos="-0.1720 0 0" size="0.0010" rgba="0 0 0 0" group="3"/>
+              </body>
+              <body name="feather_s5_r" pos="-0.0080 -0.1630 0.0016" euler="0 0 0.383972">
+                <joint name="s5_r_joint" type="hinge" axis="0 0 -1" armature="0.00018" damping="0.0008"/>
+                <inertial pos="-0.0783 0 0" mass="0.0016" diaginertia="2e-6 6e-6 8e-6"/>
+                <geom name="s5_geom_r" class="mech_visual" mesh="m_s5_r" material="mat_wing_brown"/>
+                <site name="site_s5_horn_r" pos="+0.003 0.0080 +0.0095" size="0.0016" material="mat_brass"/>
+                <site name="site_s5_tip_r" pos="-0.1740 0 0" size="0.0010" rgba="0 0 0 0" group="3"/>
+              </body>
+
+              <!-- SEGMENT 3: Hand / Carpometacarpus (0 -> 115 mm, Z-folds back 0 -> +166 deg!) -->
+              <body name="wing_hand_r" pos="0 -0.1800 +0.0025">
+                <joint name="wrist_fold_r_joint" type="hinge" axis="0 0 -1" range="-0.02 2.917247" limited="true" armature="0.0006" damping="0.006"/>
+                <inertial pos="0 -0.055 0" mass="0.016" diaginertia="0.00006 0.00002 0.00007"/>
+                <geom name="wing_hnd_geom_r" class="mech_visual" mesh="m_hand_r" material="mat_wing_brown"/>
+                <site name="site_hnd_bellcrank_r" pos="+0.016 -0.0220 +0.011" size="0.0020" material="mat_ti"/>
+                <site name="cable_wrist_anchor_r" pos="-0.008 -0.0050 +0.005" size="0.0018" material="mat_brass"/>
+
+                <!-- Slotted Outer Primary Feathers P6..P10 (fan wide to 1.50 m -> stack flush back when folded!) -->
+                <body name="feather_p5_r" pos="-0.0090 -0.0100 0.0029" euler="0 0 0.471239">
+                  <joint name="p5_r_joint" type="hinge" axis="0 0 -1" armature="0.00018" damping="0.0008"/>
+                  <inertial pos="-0.0792 0 0" mass="0.0014" diaginertia="2e-6 6e-6 8e-6"/>
+                  <geom name="p5_geom_r" class="mech_visual" mesh="m_p5_r" material="mat_wing_tip"/>
+                  <site name="site_p5_horn_r" pos="+0.003 0.0080 +0.0095" size="0.0016" material="mat_brass"/>
+                  <site name="site_p5_tip_r" pos="-0.1760 0 0" size="0.0010" rgba="0 0 0 0" group="3"/>
+                </body>
+                <body name="feather_p6_r" pos="-0.0080 -0.0290 0.0041" euler="0 0 0.610865">
+                  <joint name="p6_r_joint" type="hinge" axis="0 0 -1" armature="0.00018" damping="0.0008"/>
+                  <inertial pos="-0.0819 0 0" mass="0.0014" diaginertia="2e-6 6e-6 8e-6"/>
+                  <geom name="p6_geom_r" class="mech_visual" mesh="m_p6_r" material="mat_wing_tip"/>
+                  <site name="site_p6_horn_r" pos="+0.003 0.0080 +0.0095" size="0.0016" material="mat_brass"/>
+                  <site name="site_p6_tip_r" pos="-0.1820 0 0" size="0.0010" rgba="0 0 0 0" group="3"/>
+                </body>
+                <body name="feather_p7_r" pos="-0.0070 -0.0480 0.0053" euler="0 0 0.802851">
+                  <joint name="p7_r_joint" type="hinge" axis="0 0 -1" armature="0.00018" damping="0.0008"/>
+                  <inertial pos="-0.0846 0 0" mass="0.0014" diaginertia="2e-6 6e-6 8e-6"/>
+                  <geom name="p7_geom_r" class="mech_visual" mesh="m_p7_r" material="mat_wing_tip"/>
+                  <site name="site_p7_horn_r" pos="+0.003 0.0080 +0.0095" size="0.0016" material="mat_brass"/>
+                  <site name="site_p7_tip_r" pos="-0.1880 0 0" size="0.0010" rgba="0 0 0 0" group="3"/>
+                </body>
+                <body name="feather_p8_r" pos="-0.0060 -0.0670 0.0066" euler="0 0 1.029744">
+                  <joint name="p8_r_joint" type="hinge" axis="0 0 -1" armature="0.00018" damping="0.0008"/>
+                  <inertial pos="-0.0873 0 0" mass="0.0014" diaginertia="2e-6 6e-6 8e-6"/>
+                  <geom name="p8_geom_r" class="mech_visual" mesh="m_p8_r" material="mat_wing_tip"/>
+                  <site name="site_p8_horn_r" pos="+0.003 0.0080 +0.0095" size="0.0016" material="mat_brass"/>
+                  <site name="site_p8_tip_r" pos="-0.1940 0 0" size="0.0010" rgba="0 0 0 0" group="3"/>
+                </body>
+                <body name="feather_p9_r" pos="-0.0040 -0.0850 0.0078" euler="0 0 1.256637">
+                  <joint name="p9_r_joint" type="hinge" axis="0 0 -1" armature="0.00018" damping="0.0008"/>
+                  <inertial pos="-0.0833 0 0" mass="0.0014" diaginertia="2e-6 6e-6 8e-6"/>
+                  <geom name="p9_geom_r" class="mech_visual" mesh="m_p9_r" material="mat_wing_tip"/>
+                  <site name="site_p9_horn_r" pos="+0.003 0.0080 +0.0095" size="0.0016" material="mat_brass"/>
+                  <site name="site_p9_tip_r" pos="-0.1850 0 0" size="0.0010" rgba="0 0 0 0" group="3"/>
+                </body>
+                <body name="feather_p10_r" pos="-0.0030 -0.1020 0.0091" euler="0 0 1.466077">
+                  <joint name="p10_r_joint" type="hinge" axis="0 0 -1" armature="0.00018" damping="0.0008"/>
+                  <inertial pos="-0.0761 0 0" mass="0.0014" diaginertia="2e-6 6e-6 8e-6"/>
+                  <geom name="p10_geom_r" class="mech_visual" mesh="m_p10_r" material="mat_wing_tip"/>
+                  <site name="site_p10_horn_r" pos="+0.003 0.0080 +0.0095" size="0.0016" material="mat_brass"/>
+                  <site name="site_p10_tip_r" pos="-0.1690 0 0" size="0.0010" rgba="0 0 0 0" group="3"/>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <tendon>
+    <spatial name="rod_humerus_l" width="0.0022" material="mat_ti">
+      <site site="site_horn_tip_l"/>
+      <site site="site_hum_clevis_l"/>
+    </spatial>
+    <spatial name="rod_elbow_l" width="0.0020" material="mat_ti">
+      <site site="site_root_idler_l"/>
+      <site site="site_for_bellcrank_l"/>
+    </spatial>
+    <spatial name="rod_wrist_l" width="0.0018" material="mat_ti">
+      <site site="site_hum_elbow_idler_l"/>
+      <site site="site_hnd_bellcrank_l"/>
+    </spatial>
+    <spatial name="dyneema_tert_fan_l" width="0.0012" material="mat_dyneema">
+      <site site="cable_humerus_anchor_l"/>
+      <site site="site_t1_horn_l"/>
+      <site site="site_t2_horn_l"/>
+      <site site="site_t3_horn_l"/>
+      <site site="site_t4_horn_l"/>
+    </spatial>
+    <spatial name="dyneema_sec_fan_l" width="0.0012" material="mat_dyneema">
+      <site site="cable_elbow_anchor_l"/>
+      <site site="site_s1_horn_l"/>
+      <site site="site_s2_horn_l"/>
+      <site site="site_s3_horn_l"/>
+      <site site="site_s4_horn_l"/>
+      <site site="site_s5_horn_l"/>
+    </spatial>
+    <spatial name="dyneema_prim_fan_l" width="0.0012" material="mat_dyneema">
+      <site site="cable_wrist_anchor_l"/>
+      <site site="site_p5_horn_l"/>
+      <site site="site_p6_horn_l"/>
+      <site site="site_p7_horn_l"/>
+      <site site="site_p8_horn_l"/>
+      <site site="site_p9_horn_l"/>
+      <site site="site_p10_horn_l"/>
+    </spatial>
+    <spatial name="rod_humerus_r" width="0.0022" material="mat_ti">
+      <site site="site_horn_tip_r"/>
+      <site site="site_hum_clevis_r"/>
+    </spatial>
+    <spatial name="rod_elbow_r" width="0.0020" material="mat_ti">
+      <site site="site_root_idler_r"/>
+      <site site="site_for_bellcrank_r"/>
+    </spatial>
+    <spatial name="rod_wrist_r" width="0.0018" material="mat_ti">
+      <site site="site_hum_elbow_idler_r"/>
+      <site site="site_hnd_bellcrank_r"/>
+    </spatial>
+    <spatial name="dyneema_tert_fan_r" width="0.0012" material="mat_dyneema">
+      <site site="cable_humerus_anchor_r"/>
+      <site site="site_t1_horn_r"/>
+      <site site="site_t2_horn_r"/>
+      <site site="site_t3_horn_r"/>
+      <site site="site_t4_horn_r"/>
+    </spatial>
+    <spatial name="dyneema_sec_fan_r" width="0.0012" material="mat_dyneema">
+      <site site="cable_elbow_anchor_r"/>
+      <site site="site_s1_horn_r"/>
+      <site site="site_s2_horn_r"/>
+      <site site="site_s3_horn_r"/>
+      <site site="site_s4_horn_r"/>
+      <site site="site_s5_horn_r"/>
+    </spatial>
+    <spatial name="dyneema_prim_fan_r" width="0.0012" material="mat_dyneema">
+      <site site="cable_wrist_anchor_r"/>
+      <site site="site_p5_horn_r"/>
+      <site site="site_p6_horn_r"/>
+      <site site="site_p7_horn_r"/>
+      <site site="site_p8_horn_r"/>
+      <site site="site_p9_horn_r"/>
+      <site site="site_p10_horn_r"/>
+    </spatial>
+  </tendon>
+
+  <equality>
+    <joint name="eq_s1_l" joint1="layshaft_l_joint" joint2="motor_l_joint" polycoef="0 -0.2000000000000000 0 0 0"/>
+    <joint name="eq_s2_l" joint1="crank_l_joint" joint2="layshaft_l_joint" polycoef="0 -0.20833333333333334 0 0 0"/>
+    <joint name="eq_s1_r" joint1="layshaft_r_joint" joint2="motor_r_joint" polycoef="0 -0.2000000000000000 0 0 0"/>
+    <joint name="eq_s2_r" joint1="crank_r_joint" joint2="layshaft_r_joint" polycoef="0 -0.20833333333333334 0 0 0"/>
+    <connect name="eq_pin_b_l" body1="conrod_l" body2="rocker_l" anchor="0 0 0.065000"/>
+    <connect name="eq_pin_b_r" body1="conrod_r" body2="rocker_r" anchor="0 0 0.065000"/>
+    <joint name="eq_feath_t1_l" joint1="t1_l_joint" joint2="shoulder_sweep_l_joint" polycoef="0 -0.951220 0 0 0" solref="0.004 1"/>
+    <joint name="eq_feath_t2_l" joint1="t2_l_joint" joint2="shoulder_sweep_l_joint" polycoef="0 -0.945122 0 0 0" solref="0.004 1"/>
+    <joint name="eq_feath_t3_l" joint1="t3_l_joint" joint2="shoulder_sweep_l_joint" polycoef="0 -0.939024 0 0 0" solref="0.004 1"/>
+    <joint name="eq_feath_t4_l" joint1="t4_l_joint" joint2="shoulder_sweep_l_joint" polycoef="0 -0.932927 0 0 0" solref="0.004 1"/>
+    <joint name="eq_feath_s1_l" joint1="s1_l_joint" joint2="shoulder_sweep_l_joint" polycoef="0 1.073171 0 0 0" solref="0.004 1"/>
+    <joint name="eq_feath_s2_l" joint1="s2_l_joint" joint2="shoulder_sweep_l_joint" polycoef="0 1.115854 0 0 0" solref="0.004 1"/>
+    <joint name="eq_feath_s3_l" joint1="s3_l_joint" joint2="shoulder_sweep_l_joint" polycoef="0 1.170732 0 0 0" solref="0.004 1"/>
+    <joint name="eq_feath_s4_l" joint1="s4_l_joint" joint2="shoulder_sweep_l_joint" polycoef="0 1.219512 0 0 0" solref="0.004 1"/>
+    <joint name="eq_feath_s5_l" joint1="s5_l_joint" joint2="shoulder_sweep_l_joint" polycoef="0 1.280488 0 0 0" solref="0.004 1"/>
+    <joint name="eq_feath_p5_l" joint1="p5_l_joint" joint2="shoulder_sweep_l_joint" polycoef="0 -0.707317 0 0 0" solref="0.004 1"/>
+    <joint name="eq_feath_p6_l" joint1="p6_l_joint" joint2="shoulder_sweep_l_joint" polycoef="0 -0.628049 0 0 0" solref="0.004 1"/>
+    <joint name="eq_feath_p7_l" joint1="p7_l_joint" joint2="shoulder_sweep_l_joint" polycoef="0 -0.512195 0 0 0" solref="0.004 1"/>
+    <joint name="eq_feath_p8_l" joint1="p8_l_joint" joint2="shoulder_sweep_l_joint" polycoef="0 -0.378049 0 0 0" solref="0.004 1"/>
+    <joint name="eq_feath_p9_l" joint1="p9_l_joint" joint2="shoulder_sweep_l_joint" polycoef="0 -0.243902 0 0 0" solref="0.004 1"/>
+    <joint name="eq_feath_p10_l" joint1="p10_l_joint" joint2="shoulder_sweep_l_joint" polycoef="0 -0.121951 0 0 0" solref="0.004 1"/>
+    <joint name="eq_elbow_l" joint1="elbow_fold_l_joint" joint2="shoulder_sweep_l_joint" polycoef="0 1.951220 0 0 0" solref="0.004 1"/>
+    <joint name="eq_wrist_l" joint1="wrist_fold_l_joint" joint2="shoulder_sweep_l_joint" polycoef="0 2.024390 0 0 0" solref="0.004 1"/>
+    <joint name="eq_servo_horn_l" joint1="fold_horn_l_joint" joint2="shoulder_sweep_l_joint" polycoef="0 1.707317 0 0 0" solref="0.004 1"/>
+    <joint name="eq_feath_t1_r" joint1="t1_r_joint" joint2="shoulder_sweep_l_joint" polycoef="0 -0.951220 0 0 0" solref="0.004 1"/>
+    <joint name="eq_feath_t2_r" joint1="t2_r_joint" joint2="shoulder_sweep_l_joint" polycoef="0 -0.945122 0 0 0" solref="0.004 1"/>
+    <joint name="eq_feath_t3_r" joint1="t3_r_joint" joint2="shoulder_sweep_l_joint" polycoef="0 -0.939024 0 0 0" solref="0.004 1"/>
+    <joint name="eq_feath_t4_r" joint1="t4_r_joint" joint2="shoulder_sweep_l_joint" polycoef="0 -0.932927 0 0 0" solref="0.004 1"/>
+    <joint name="eq_feath_s1_r" joint1="s1_r_joint" joint2="shoulder_sweep_l_joint" polycoef="0 1.073171 0 0 0" solref="0.004 1"/>
+    <joint name="eq_feath_s2_r" joint1="s2_r_joint" joint2="shoulder_sweep_l_joint" polycoef="0 1.115854 0 0 0" solref="0.004 1"/>
+    <joint name="eq_feath_s3_r" joint1="s3_r_joint" joint2="shoulder_sweep_l_joint" polycoef="0 1.170732 0 0 0" solref="0.004 1"/>
+    <joint name="eq_feath_s4_r" joint1="s4_r_joint" joint2="shoulder_sweep_l_joint" polycoef="0 1.219512 0 0 0" solref="0.004 1"/>
+    <joint name="eq_feath_s5_r" joint1="s5_r_joint" joint2="shoulder_sweep_l_joint" polycoef="0 1.280488 0 0 0" solref="0.004 1"/>
+    <joint name="eq_feath_p5_r" joint1="p5_r_joint" joint2="shoulder_sweep_l_joint" polycoef="0 -0.707317 0 0 0" solref="0.004 1"/>
+    <joint name="eq_feath_p6_r" joint1="p6_r_joint" joint2="shoulder_sweep_l_joint" polycoef="0 -0.628049 0 0 0" solref="0.004 1"/>
+    <joint name="eq_feath_p7_r" joint1="p7_r_joint" joint2="shoulder_sweep_l_joint" polycoef="0 -0.512195 0 0 0" solref="0.004 1"/>
+    <joint name="eq_feath_p8_r" joint1="p8_r_joint" joint2="shoulder_sweep_l_joint" polycoef="0 -0.378049 0 0 0" solref="0.004 1"/>
+    <joint name="eq_feath_p9_r" joint1="p9_r_joint" joint2="shoulder_sweep_l_joint" polycoef="0 -0.243902 0 0 0" solref="0.004 1"/>
+    <joint name="eq_feath_p10_r" joint1="p10_r_joint" joint2="shoulder_sweep_l_joint" polycoef="0 -0.121951 0 0 0" solref="0.004 1"/>
+    <joint name="eq_sh_sweep_r" joint1="shoulder_sweep_r_joint" joint2="shoulder_sweep_l_joint" polycoef="0 1.000000 0 0 0" solref="0.004 1"/>
+    <joint name="eq_alula_sym" joint1="alula_r_joint" joint2="alula_l_joint" polycoef="0 1.000000 0 0 0" solref="0.004 1"/>
+    <joint name="eq_elbow_r" joint1="elbow_fold_r_joint" joint2="shoulder_sweep_l_joint" polycoef="0 1.951220 0 0 0" solref="0.004 1"/>
+    <joint name="eq_wrist_r" joint1="wrist_fold_r_joint" joint2="shoulder_sweep_l_joint" polycoef="0 2.024390 0 0 0" solref="0.004 1"/>
+    <joint name="eq_servo_horn_r" joint1="fold_horn_r_joint" joint2="shoulder_sweep_l_joint" polycoef="0 1.707317 0 0 0" solref="0.004 1"/>
+  </equality>
+
+  <!-- Native MuJoCo Control Sliders:
+       0: Flap_Throttle (0..1) -> dual X2830 motor flap governor (0 / 0.8..4.5 Hz)
+       1: SlowMo (0.05..1)      -> simulation playback speed
+       2: Camera_Preset (0..3)  -> 0 Overview | 1 Fold Servo Close-up | 2 Wrist Feather Fan | 3 Top Planform
+       3: Wing_Fold (0..1)      -> 0.0 = 1.50 m Open Flight | 0.48 = M-Swoop | 1.0 = ~0.39 m Compact Tuck
+       4: Root_Twist (-0.2..0.2)
+       5: Alula_Slot (0..0.44) -->
+  <actuator>
+    <general name="Flap_Throttle (0..1)" joint="motor_l_joint" gainprm="0 0 0" ctrllimited="true" ctrlrange="0 1"/>
+    <general name="SlowMo (0.05..1)" joint="motor_l_joint" gainprm="0 0 0" ctrllimited="true" ctrlrange="0.05 1.0"/>
+    <general name="Camera_Preset (0..3)" joint="motor_l_joint" gainprm="0 0 0" ctrllimited="true" ctrlrange="0 3"/>
+    <position name="Wing_Fold (0..1)" joint="shoulder_sweep_l_joint" kp="42.0" kv="2.8" ctrllimited="true" ctrlrange="0 1.431170"/>
+    <position name="Root_Twist_L (-0.2..0.2)" joint="twist_l_joint" kp="8.0" kv="0.5" ctrllimited="true" ctrlrange="-0.22 0.22"/>
+    <position name="Root_Twist_R (-0.2..0.2)" joint="twist_r_joint" kp="8.0" kv="0.5" ctrllimited="true" ctrlrange="-0.22 0.22"/>
+    <position name="Alula_Slot (0..0.44)" joint="alula_l_joint" kp="4.0" kv="0.3" ctrllimited="true" ctrlrange="0 0.44"/>
+  </actuator>
+</mujoco>

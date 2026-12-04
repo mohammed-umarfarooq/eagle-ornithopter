@@ -1,0 +1,161 @@
+<mujoco model="aquila_m1_drivetrain_bench">
+  <compiler meshdir="../meshes/drivetrain"/>
+  <include file="aquila_defaults.xml"/>
+
+  <asset>
+    <mesh name="m_g12" file="gear_12t_m05.obj"/>
+    <mesh name="m_g60" file="gear_60t_m05.obj"/>
+    <mesh name="m_g10" file="gear_10t_m08.obj"/>
+    <mesh name="m_g48" file="gear_48t_m08.obj"/>
+    <mesh name="m_motor_stator" file="motor_stator_clean.obj"/>
+    <mesh name="m_motor_bell" file="motor_bell_clean.obj"/>
+    <mesh name="m_motor_shaft" file="motor_shaft_4mm.obj"/>
+    <mesh name="m_crank" file="crank_arm_21mm.obj"/>
+    <mesh name="m_conrod" file="conrod_65mm.obj"/>
+    <mesh name="m_rocker_l" file="rocker_spar_L.obj"/>
+    <mesh name="m_rocker_r" file="rocker_spar_R.obj"/>
+  </asset>
+
+  <worldbody>
+    <light pos="0.45 -0.50 0.90" dir="-0.45 0.50 -0.75" diffuse="0.95 0.95 0.95" castshadow="true"/>
+    <geom name="floor" type="plane" size="3 3 0.1" pos="0 0 0" material="mat_floor"/>
+
+    <!-- Clean Lab Pedestal (Sits STRICTLY BELOW Z = -0.095 m so ZERO bars cross gears, cranks, or rockers!) -->
+    <body name="bench_chassis" pos="0 0 0.210">
+      <geom name="rig_base" type="box" size="0.095 0.085 0.006" pos="+0.008 0 -0.204" material="mat_carbon" contype="0" conaffinity="0" group="1"/>
+      <geom name="rig_col" type="cylinder" size="0.012 0.048" pos="+0.008 0 -0.150" material="mat_alu" contype="0" conaffinity="0" group="1"/>
+      <geom name="lower_tray" type="box" size="0.036 0.056 0.004" pos="+0.008 0 -0.100" material="mat_carbon" contype="0" conaffinity="0" group="1"/>
+
+    <!-- ==================== L BAY (Motor Firewall + 24:1 Gearbox + Open 4-Bar) ==================== -->
+    <body name="chassis_mounts_l" pos="0 0 0">
+      <!-- Dedicated Motor & Gearbox Firewall Plate (vertical support down to lower bed Z=-96mm) -->
+      <geom name="firewall_l" type="box" size="0.0015 0.0220 0.0365" pos="0.033000 0.030000 -0.0595" material="mat_carbon" contype="0" conaffinity="0" group="1"/>
+      <geom name="mount_flange_l" type="cylinder" size="0.0145 0.0020" euler="0 1.5707963 0" pos="0.033000 0.028000 -0.028857" material="mat_alu" contype="0" conaffinity="0" group="1"/>
+      <geom name="stator_l" class="mech_visual" mesh="m_motor_stator" material="mat_copper" pos="0.027500 0.028000 -0.028857"/>
+      <!-- Layshaft & Crank Shaft Bearings Mounted cleanly into Firewall (never crosses Con-Rod plane!) -->
+      <geom name="brg_lay_l" type="cylinder" size="0.0042 0.0015" euler="0 1.5707963 0" pos="0.031750 0.016500 -0.042705" contype="0" conaffinity="0" group="1" material="mat_alu"/>
+      <geom name="brg_o2_l" type="cylinder" size="0.0055 0.0043" euler="0 1.5707963 0" pos="0.028750 0.010084 -0.065000" contype="0" conaffinity="0" group="1" material="mat_alu"/>
+      <!-- Outboard Shoulder Pillar at Y=+/-50mm supporting Wing Hinge O4 from below (zero interference above O4) -->
+      <geom name="sh_col_l" type="box" size="0.0030 0.0045 0.0500" pos="0.004000 0.050000 -0.0480" material="mat_carbon" contype="0" conaffinity="0" group="1"/>
+      <geom name="sh_brg_l" type="cylinder" size="0.0048 0.0055" euler="0 1.5707963 0" pos="0.009500 0.050000 0.000000" contype="0" conaffinity="0" group="1" material="mat_alu"/>
+      <geom name="pin_o4_l" type="cylinder" size="0.0026 0.0045" euler="0 1.5707963 0" pos="0.012000 0.050000 0.000000" material="mat_steel" contype="0" conaffinity="0" group="1"/>
+    </body>
+
+    <!-- Motor Rotor + 12T Stage-1 Brass Pinion -->
+    <body name="motor_l" pos="0.027500 0.028000 -0.028857">
+      <joint name="motor_l_joint" type="hinge" axis="1 0 0"/>
+      <inertial pos="0.016 0 0" mass="0.025" diaginertia="0.000016 0.000012 0.000012"/>
+      <geom name="bell_l" class="mech_visual" mesh="m_motor_bell" material="mat_bell"/>
+      <geom name="mshaft_l" class="mech_visual" mesh="m_motor_shaft" material="mat_steel"/>
+      <geom name="g12_l" class="mech_visual" mesh="m_g12" material="mat_brass" euler="-2.263849 0 0"/>
+    </body>
+
+    <!-- Layshaft: Stage-1 60T POM Gear <-> Stage-2 10T Steel Pinion (5.00:1) -->
+    <body name="layshaft_l" pos="0.020500 0.016500 -0.042705">
+      <joint name="layshaft_l_joint" type="hinge" axis="1 0 0"/>
+      <inertial pos="0.0035 0 0" mass="0.018" diaginertia="0.000008 0.000005 0.000005"/>
+      <geom name="lay_rod_l" type="cylinder" size="0.0020 0.0075" euler="0 1.5707963 0" pos="0.003500 0 0" material="mat_steel" contype="0" conaffinity="0" group="1"/>
+      <geom name="g60_l" class="mech_visual" mesh="m_g60" material="mat_pom" pos="0.007000 0 0" euler="0.930104 0 0"/>
+      <geom name="g10_l" class="mech_visual" mesh="m_g10" material="mat_steel" pos="0 0 0" euler="-1.851000 0 0"/>
+    </body>
+
+    <!-- Output Crank Shaft: Stage-2 48T 7075 Gear + 20.779 mm Titanium Crank (4.80:1 -> 24:1 total) -->
+    <body name="crank_l" pos="0.012000 0.010084 -0.065000">
+      <joint name="crank_l_joint" type="hinge" axis="1 0 0"/>
+      <inertial pos="0.004 0 -0.008" mass="0.026" diaginertia="0.000018 0.000012 0.000012"/>
+      <geom name="crk_rod_l" type="cylinder" size="0.0040 0.0080" euler="0 1.5707963 0" pos="0.004250 0 0" material="mat_steel" contype="0" conaffinity="0" group="1"/>
+      <geom name="g48_l" class="mech_visual" mesh="m_g48" material="mat_alu" pos="0.008500 0 0" euler="1.356042 0 0"/>
+      <geom name="crk_arm_l" class="mech_visual" mesh="m_crank" material="mat_ti"/>
+
+      <!-- Coupler: 65.000 mm Con-Rod pinned at Crank Pin A (0, 0, -20.779 mm) -->
+      <body name="conrod_l" pos="0 0 -0.020779">
+        <joint name="conrod_l_joint" type="hinge" axis="1 0 0"/>
+        <inertial pos="0 0 0.0325" mass="0.012" diaginertia="0.000006 0.000006 0.000001"/>
+        <geom name="conrod_geom_l" class="mech_visual" mesh="m_conrod" material="mat_carbon"/>
+      </body>
+    </body>
+
+    <!-- Shoulder Rocker (45.000 mm horn + 320 mm wing spar stub) pivoted at O4 -->
+    <body name="rocker_l" pos="0.012000 0.050000 0.000000">
+      <joint name="rocker_l_joint" type="hinge" axis="1 0 0"/>
+      <inertial pos="0 0.140 0.070" mass="0.080" diaginertia="0.0032 0.0002 0.0032"/>
+      <geom name="rocker_geom_l" class="mech_visual" mesh="m_rocker_l" material="mat_carbon"/>
+    </body>
+    <!-- ==================== R BAY (Motor Firewall + 24:1 Gearbox + Open 4-Bar) ==================== -->
+    <body name="chassis_mounts_r" pos="0 0 0">
+      <!-- Dedicated Motor & Gearbox Firewall Plate (vertical support down to lower bed Z=-96mm) -->
+      <geom name="firewall_r" type="box" size="0.0015 0.0220 0.0365" pos="0.008000 -0.030000 -0.0595" material="mat_carbon" contype="0" conaffinity="0" group="1"/>
+      <geom name="mount_flange_r" type="cylinder" size="0.0145 0.0020" euler="0 1.5707963 0" pos="0.008000 -0.028000 -0.028857" material="mat_alu" contype="0" conaffinity="0" group="1"/>
+      <geom name="stator_r" class="mech_visual" mesh="m_motor_stator" material="mat_copper" pos="0.002500 -0.028000 -0.028857"/>
+      <!-- Layshaft & Crank Shaft Bearings Mounted cleanly into Firewall (never crosses Con-Rod plane!) -->
+      <geom name="brg_lay_r" type="cylinder" size="0.0042 0.0015" euler="0 1.5707963 0" pos="0.006750 -0.016500 -0.042705" contype="0" conaffinity="0" group="1" material="mat_alu"/>
+      <geom name="brg_o2_r" type="cylinder" size="0.0055 0.0043" euler="0 1.5707963 0" pos="0.003750 -0.010084 -0.065000" contype="0" conaffinity="0" group="1" material="mat_alu"/>
+      <!-- Outboard Shoulder Pillar at Y=+/-50mm supporting Wing Hinge O4 from below (zero interference above O4) -->
+      <geom name="sh_col_r" type="box" size="0.0030 0.0045 0.0500" pos="-0.020000 -0.050000 -0.0480" material="mat_carbon" contype="0" conaffinity="0" group="1"/>
+      <geom name="sh_brg_r" type="cylinder" size="0.0048 0.0025" euler="0 1.5707963 0" pos="-0.017500 -0.050000 0.000000" contype="0" conaffinity="0" group="1" material="mat_alu"/>
+      <geom name="pin_o4_r" type="cylinder" size="0.0026 0.0045" euler="0 1.5707963 0" pos="-0.012000 -0.050000 0.000000" material="mat_steel" contype="0" conaffinity="0" group="1"/>
+    </body>
+
+    <!-- Motor Rotor + 12T Stage-1 Brass Pinion -->
+    <body name="motor_r" pos="0.002500 -0.028000 -0.028857">
+      <joint name="motor_r_joint" type="hinge" axis="-1 0 0"/>
+      <inertial pos="0.016 0 0" mass="0.025" diaginertia="0.000016 0.000012 0.000012"/>
+      <geom name="bell_r" class="mech_visual" mesh="m_motor_bell" material="mat_bell"/>
+      <geom name="mshaft_r" class="mech_visual" mesh="m_motor_shaft" material="mat_steel"/>
+      <geom name="g12_r" class="mech_visual" mesh="m_g12" material="mat_brass" euler="-0.877744 0 0"/>
+    </body>
+
+    <!-- Layshaft: Stage-1 60T POM Gear <-> Stage-2 10T Steel Pinion (5.00:1) -->
+    <body name="layshaft_r" pos="-0.004500 -0.016500 -0.042705">
+      <joint name="layshaft_r_joint" type="hinge" axis="-1 0 0"/>
+      <inertial pos="0.0035 0 0" mass="0.018" diaginertia="0.000008 0.000005 0.000005"/>
+      <geom name="lay_rod_r" type="cylinder" size="0.0020 0.0075" euler="0 1.5707963 0" pos="0.003500 0 0" material="mat_steel" contype="0" conaffinity="0" group="1"/>
+      <geom name="g60_r" class="mech_visual" mesh="m_g60" material="mat_pom" pos="0.007000 0 0" euler="2.316209 0 0"/>
+      <geom name="g10_r" class="mech_visual" mesh="m_g10" material="mat_steel" pos="0 0 0" euler="-1.290593 0 0"/>
+    </body>
+
+    <!-- Output Crank Shaft: Stage-2 48T 7075 Gear + 20.779 mm Titanium Crank (4.80:1 -> 24:1 total) -->
+    <body name="crank_r" pos="-0.012000 -0.010084 -0.065000">
+      <joint name="crank_r_joint" type="hinge" axis="-1 0 0"/>
+      <inertial pos="0.004 0 -0.008" mass="0.026" diaginertia="0.000018 0.000012 0.000012"/>
+      <geom name="crk_rod_r" type="cylinder" size="0.0040 0.0080" euler="0 1.5707963 0" pos="0.003750 0 0" material="mat_steel" contype="0" conaffinity="0" group="1"/>
+      <geom name="g48_r" class="mech_visual" mesh="m_g48" material="mat_alu" pos="0.007500 0 0" euler="1.916450 0 0"/>
+      <geom name="crk_arm_r" class="mech_visual" mesh="m_crank" material="mat_ti"/>
+
+      <!-- Coupler: 65.000 mm Con-Rod pinned at Crank Pin A (0, 0, -20.779 mm) -->
+      <body name="conrod_r" pos="0 0 -0.020779">
+        <joint name="conrod_r_joint" type="hinge" axis="-1 0 0"/>
+        <inertial pos="0 0 0.0325" mass="0.012" diaginertia="0.000006 0.000006 0.000001"/>
+        <geom name="conrod_geom_r" class="mech_visual" mesh="m_conrod" material="mat_carbon"/>
+      </body>
+    </body>
+
+    <!-- Shoulder Rocker (45.000 mm horn + 320 mm wing spar stub) pivoted at O4 -->
+    <body name="rocker_r" pos="-0.012000 -0.050000 0.000000">
+      <joint name="rocker_r_joint" type="hinge" axis="-1 0 0"/>
+      <inertial pos="0 -0.140 0.070" mass="0.080" diaginertia="0.0032 0.0002 0.0032"/>
+      <geom name="rocker_geom_r" class="mech_visual" mesh="m_rocker_r" material="mat_carbon"/>
+    </body>
+    </body>
+  </worldbody>
+
+  <equality>
+    <!-- Stage 1 (12T -> 60T, exact -1/5) & Stage 2 (10T -> 48T, exact -10/48) = +24.000:1 -->
+    <joint name="eq_s1_l" joint1="layshaft_l_joint" joint2="motor_l_joint" polycoef="0 -0.2000000000000000 0 0 0"/>
+    <joint name="eq_s2_l" joint1="crank_l_joint" joint2="layshaft_l_joint" polycoef="0 -0.20833333333333334 0 0 0"/>
+    <joint name="eq_s1_r" joint1="layshaft_r_joint" joint2="motor_r_joint" polycoef="0 -0.2000000000000000 0 0 0"/>
+    <joint name="eq_s2_r" joint1="crank_r_joint" joint2="layshaft_r_joint" polycoef="0 -0.20833333333333334 0 0 0"/>
+
+    <!-- Closed-Loop Grashof 4-Bar Coupler Pins (Con-Rod Tip B = Rocker Horn Tip B, 0.000 mm error at t=0) -->
+    <connect name="eq_pin_b_l" body1="conrod_l" body2="rocker_l" anchor="0 0 0.065000"/>
+    <connect name="eq_pin_b_r" body1="conrod_r" body2="rocker_r" anchor="0 0 0.065000"/>
+  </equality>
+
+  <!-- Native MuJoCo UI Sliders (zero hotkey conflicts! torques applied directly in Python via qfrc_applied) -->
+  <actuator>
+    <general name="Throttle (0..1)" joint="motor_l_joint" gainprm="0 0 0" ctrllimited="true" ctrlrange="0 1"/>
+    <general name="Roll_Diff (-0.3..0.3)" joint="motor_l_joint" gainprm="0 0 0" ctrllimited="true" ctrlrange="-0.30 0.30"/>
+    <general name="Wing_Load_Nm (0..0.8)" joint="rocker_l_joint" gainprm="0 0 0" ctrllimited="true" ctrlrange="0 0.8"/>
+    <general name="SlowMo (0.05..1)" joint="crank_l_joint" gainprm="0 0 0" ctrllimited="true" ctrlrange="0.05 1.0"/>
+  </actuator>
+</mujoco>

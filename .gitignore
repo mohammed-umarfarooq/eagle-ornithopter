@@ -1,0 +1,40 @@
+# Python environments & bytecode
+.venv/
+.venv_gpu/
+aquila_sim_v2/.venv_gpu/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Local caches & runtime logs
+aquila_sim_v2/.cache/
+aquila_sim_v2/logs/
+*.log
+MUJOCO_LOG.TXT
+
+# Blender / CAD backup & temp files
+*.blend1
+*.blend2
+*.tmp
+*.bak
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Oversized archive (>100 MB GitHub limit; extracted papers are in Papers/)
+Eagle_Ornithopter_Week1/05_Research_Library/Papers.zip
+
+# Oversized archive (>100 MB GitHub limit; extracted papers are in Papers/)
+Eagle_Ornithopter_Week1/05_Research_Library/Papers.zip

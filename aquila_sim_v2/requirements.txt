@@ -1,0 +1,13 @@
+# Project Aquila Orni-2 — Isolated Simulator Dependencies
+# Install inside aquila_sim_v2\.venv_gpu (Python 3.13+):
+#   pip install -r aquila_sim_v2\requirements.txt
+
+mujoco==4.0.1
+numpy>=2.0.0
+scipy>=1.14.0
+pyyaml>=6.0
+glfw>=2.7.0
+pyopengl>=3.1.7
+pytest>=8.0.0
+websockets>=14.0
+pyzmq>=26.0

@@ -1,0 +1,48 @@
+<mujoco model="aquila_step01_motor_bench">
+  <compiler angle="radian" meshdir="../meshes/motor" inertiafromgeom="false"/>
+  <option timestep="0.0005" gravity="0 0 -9.80665" integrator="implicitfast"/>
+
+  <visual>
+    <global offwidth="1280" offheight="720"/>
+    <headlight ambient="0.38 0.40 0.44" diffuse="0.72 0.72 0.72" specular="0.35 0.35 0.35"/>
+  </visual>
+
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.14 0.17 0.22" rgb2="0.05 0.06 0.08" width="256" height="256"/>
+    <texture name="grid" type="2d" builtin="checker" rgb1="0.22 0.24 0.27" rgb2="0.18 0.20 0.23" width="256" height="256" mark="edge" markrgb="0.35 0.40 0.46"/>
+    <material name="floor_mat" texture="grid" texrepeat="12 12" reflectance="0.12"/>
+
+    <mesh name="m_bench_stand" file="bench_stand.obj"/>
+    <mesh name="m_alu_mount" file="alu_mount.obj"/>
+    <mesh name="m_copper_stator" file="copper_stator.obj"/>
+    <mesh name="m_rotor_bell" file="rotor_bell.obj"/>
+    <mesh name="m_rotor_marker" file="rotor_marker.obj"/>
+    <mesh name="m_motor_shaft" file="motor_shaft.obj"/>
+  </asset>
+
+  <worldbody>
+    <light pos="0.35 -0.35 0.60" dir="-0.4 0.4 -0.8" diffuse="0.95 0.95 0.95" castshadow="true"/>
+    <geom name="bench_floor" type="plane" size="2 2 0.1" pos="0 0 0" material="floor_mat"/>
+
+    <!-- Fixed Motor Stator + Test Stand (Motor shaft centerline at Z = 0.045 m) -->
+    <body name="motor_test_stand" pos="0 0 0.045">
+      <geom name="stand_geom" type="mesh" mesh="m_bench_stand" rgba="0.18 0.20 0.24 1" contype="0" conaffinity="0"/>
+      <geom name="mount_geom" type="mesh" mesh="m_alu_mount" rgba="0.78 0.81 0.85 1" contype="0" conaffinity="0"/>
+      <geom name="stator_geom" type="mesh" mesh="m_copper_stator" rgba="0.78 0.34 0.10 1" contype="0" conaffinity="0"/>
+
+      <!-- Rotating Outrunner Bell + Hardened 4 mm Shaft (mass=0.022 kg, zero fake damping) -->
+      <body name="motor_rotor" pos="0 0 0">
+        <joint name="motor_rotor_joint" type="hinge" axis="1 0 0" damping="0" armature="0"/>
+        <inertial pos="0 0 0" mass="0.022" diaginertia="0.000014 0.000010 0.000010"/>
+        <geom name="bell_geom" type="mesh" mesh="m_rotor_bell" rgba="0.15 0.16 0.20 1" contype="0" conaffinity="0"/>
+        <geom name="marker_geom" type="mesh" mesh="m_rotor_marker" rgba="0.10 0.72 0.98 1" contype="0" conaffinity="0"/>
+        <geom name="shaft_geom" type="mesh" mesh="m_motor_shaft" rgba="0.52 0.56 0.62 1" contype="0" conaffinity="0"/>
+      </body>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <motor name="act_motor" joint="motor_rotor_joint" gear="1" ctrllimited="true" ctrlrange="-0.35 0.35"/>
+    <motor name="act_dyno_brake" joint="motor_rotor_joint" gear="1" ctrllimited="true" ctrlrange="-0.35 0.35"/>
+  </actuator>
+</mujoco>

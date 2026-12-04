@@ -1,0 +1,263 @@
+<mujoco model="stage2_raven_legs_bench">
+  <compiler meshdir="../meshes"/>
+  <include file="aquila_defaults.xml"/>
+
+  <visual>
+    <global offwidth="1280" offheight="800"/>
+    <quality shadowsize="4096"/>
+    <map znear="0.005" zfar="80" shadowclip="2.5"/>
+  </visual>
+
+  <asset>
+    <material name="mat_lipo" rgba="0.90 0.72 0.10 1" specular="0.25" shininess="0.35"/>
+    <material name="mat_dyneema" rgba="0.95 0.90 0.72 1" specular="0.10" shininess="0.20"/>
+    <material name="mat_claw_horn" rgba="0.18 0.15 0.12 1" specular="0.35" shininess="0.45"/>
+    <material name="mat_wood_perch" rgba="0.42 0.28 0.16 1" specular="0.12" shininess="0.20"/>
+    <mesh name="m_chassis" file="raven_legs/raven_chassis_frame.obj"/>
+    <mesh name="m_battery" file="raven_legs/payload_lipo_3s.obj"/>
+    <mesh name="m_leg_servo" file="raven_legs/leg_servo_drum.obj"/>
+    <mesh name="m_leg_horn" file="raven_legs/leg_servo_horn.obj"/>
+    <mesh name="m_hip_yoke_l" file="raven_legs/hip_yoke_L.obj"/>
+    <mesh name="m_femur_l" file="raven_legs/femur_L.obj"/>
+    <mesh name="m_tibia_l" file="raven_legs/tibia_L.obj"/>
+    <mesh name="m_tarsus_l" file="raven_legs/tarsus_L.obj"/>
+    <mesh name="m_foot_hub_l" file="raven_legs/foot_hub_L.obj"/>
+    <mesh name="m_toe_front_l" file="raven_legs/toe_front_L.obj"/>
+    <mesh name="m_toe_rear_l" file="raven_legs/toe_rear_L.obj"/>
+    <mesh name="m_hip_yoke_r" file="raven_legs/hip_yoke_R.obj"/>
+    <mesh name="m_femur_r" file="raven_legs/femur_R.obj"/>
+    <mesh name="m_tibia_r" file="raven_legs/tibia_R.obj"/>
+    <mesh name="m_tarsus_r" file="raven_legs/tarsus_R.obj"/>
+    <mesh name="m_foot_hub_r" file="raven_legs/foot_hub_R.obj"/>
+    <mesh name="m_toe_front_r" file="raven_legs/toe_front_R.obj"/>
+    <mesh name="m_toe_rear_r" file="raven_legs/toe_rear_R.obj"/>
+  </asset>
+
+  <worldbody>
+    <light pos="1.0 -1.2 1.8" dir="-0.40 0.45 -0.80" diffuse="0.96 0.96 0.96" castshadow="true"/>
+    <light pos="-0.8 0.9 1.4" dir="0.35 -0.45 -0.75" diffuse="0.40 0.40 0.44" castshadow="false"/>
+    <geom name="floor" type="plane" size="8 8 0.1" pos="0 0 0" material="mat_floor" friction="1.8 0.02 0.01"/>
+
+    <!-- Optional Perch Dowel Rail ahead at X = +1.35 m & marker ticks every 0.25 m on the floor -->
+    <geom name="perch_post_l" type="cylinder" size="0.012 0.045" pos="1.35 +0.28 0.045" material="mat_alu" contype="1" conaffinity="1"/>
+    <geom name="perch_post_r" type="cylinder" size="0.012 0.045" pos="1.35 -0.28 0.045" material="mat_alu" contype="1" conaffinity="1"/>
+    <geom name="perch_bar" type="capsule" fromto="1.35 -0.28 0.085 1.35 +0.28 0.085" size="0.014" material="mat_wood_perch" friction="1.8 0.02 0.01" contype="1" conaffinity="1"/>
+
+    <!-- Free 6-DOF Full 0.950 kg Eagle Payload Chassis + Motorized Bipedal RAVEN Legs -->
+    <body name="bird_chassis" pos="-0.35 0 0.229">
+      <joint name="root_freejoint" type="free" damping="0.02"/>
+      <!-- Full 0.950 kg system mass represented cleanly across payload chassis (0.580) + 145 g LiPo (0.145) + leg actuators (0.225) -->
+      <inertial pos="+0.005 0 +0.006" mass="0.580" diaginertia="0.0160 0.0220 0.0300"/>
+      <geom name="chassis_geom" class="mech_visual" mesh="m_chassis" material="mat_carbon"/>
+
+      <body name="payload_battery" pos="-0.008 0 +0.006">
+        <inertial pos="0 0 0" mass="0.145" diaginertia="0.00012 0.00015 0.00015"/>
+        <geom name="battery_geom" class="mech_visual" mesh="m_battery" material="mat_lipo"/>
+      </body>
+
+      <!-- ==================== L MOTORIZED RAVEN LEG ASSEMBLY ==================== -->
+      <!-- Pelvis-mounted Hip Abduction & Knee Actuator Housing -->
+      <geom name="abd_servo_l" class="mech_visual" mesh="m_leg_servo" pos="-0.005 0.0420 -0.002" euler="0 0 1.5708" material="mat_alu"/>
+
+      <body name="hip_yoke_l" pos="-0.005 0.0580 -0.015">
+        <joint name="hip_abd_l_joint" type="hinge" axis="1 0 0" range="-0.42 0.42" limited="true" armature="0.005" damping="0.18"/>
+        <inertial pos="0 0 0" mass="0.025" diaginertia="1.5e-5 1.5e-5 1.5e-5"/>
+        <geom name="yoke_geom_l" class="mech_visual" mesh="m_hip_yoke_l" material="mat_carbon"/>
+        <geom name="hip_servo_geom_l" class="mech_visual" mesh="m_leg_servo" pos="0 0.0140 0" material="mat_alu"/>
+        <geom name="knee_servo_geom_l" class="mech_visual" mesh="m_leg_servo" pos="-0.024 0.0140 +0.016" material="mat_ti"/>
+
+        <!-- Pelvis-mounted Rotating Brass Knee Drive Horn + Titanium Pushrod Link -->
+        <body name="knee_horn_l" pos="-0.024 0.0240 +0.016">
+          <joint name="knee_horn_l_joint" type="hinge" axis="0 1 0" armature="0.0005" damping="0.005"/>
+          <inertial pos="0.012 0 0" mass="0.004" diaginertia="2e-6 2e-6 2e-6"/>
+          <geom name="knee_horn_geom_l" class="mech_visual" mesh="m_leg_horn" material="mat_brass"/>
+          <site name="site_knee_horn_l" pos="+0.024 0 0" size="0.0024" material="mat_brass"/>
+        </body>
+
+        <!-- SEGMENT 1: 3-DOF Hip Ball Joint (Abduction -> Hip Yaw Rotation -> Hip Pitch Femur) -->
+        <body name="femur_l" pos="0 0 0">
+          <joint name="hip_yaw_l_joint" type="hinge" axis="0 0 1" range="-0.42 0.42" limited="true" armature="0.004" damping="0.14"/>
+          <joint name="hip_pitch_l_joint" type="hinge" axis="0 -1 0" range="-0.55 1.85" limited="true" armature="0.008" damping="0.22"/>
+          <inertial pos="0 0 -0.0360" mass="0.028" diaginertia="3e-5 3e-5 1e-5"/>
+          <geom name="femur_geom_l" class="mech_visual" mesh="m_femur_l" material="mat_ti"/>
+
+          <!-- SEGMENT 2: Tibiotarsus (L2 = 92 mm; +q bends backward behind femur!) -->
+          <body name="tibia_l" pos="0 0 -0.0720">
+            <joint name="knee_pitch_l_joint" type="hinge" axis="0 1 0" range="0.12 2.40" limited="true" armature="0.008" damping="0.22"/>
+            <inertial pos="0 0 -0.0460" mass="0.024" diaginertia="3e-5 3e-5 1e-5"/>
+            <geom name="tibia_geom_l" class="mech_visual" mesh="m_tibia_l" material="mat_alu"/>
+            <site name="site_tibia_clevis_l" pos="+0.014 0.0140 +0.022" size="0.0022" material="mat_ti"/>
+            <site name="site_tibia_spring_l" pos="-0.018 0 -0.044" size="0.0022" material="mat_brass"/>
+
+            <!-- SEGMENT 3: Tarsometatarsus (L3 = 68 mm; +q drives ankle forward/catapult jump) -->
+            <body name="tarsus_l" pos="0 0 -0.0920">
+              <joint name="ankle_pitch_l_joint" type="hinge" axis="0 -1 0" range="-0.35 1.90" limited="true" armature="0.006" damping="0.16"/>
+              <inertial pos="0 0 -0.0340" mass="0.016" diaginertia="1.5e-5 1.5e-5 5e-6"/>
+              <geom name="tarsus_geom_l" class="mech_visual" mesh="m_tarsus_l" material="mat_carbon"/>
+              <site name="site_tarsus_spring_l" pos="-0.019 0 -0.014" size="0.0022" material="mat_brass"/>
+              <site name="site_tarsus_tendon_l" pos="-0.007 0 -0.056" size="0.0018" material="mat_dyneema"/>
+
+              <!-- SEGMENT 4: Broad 4-Toe Eagle Talon Foot (subtalar roll compliance + active level pitch!) -->
+              <body name="foot_l" pos="0 0 -0.0680">
+                <joint name="foot_roll_l_joint" type="hinge" axis="1 0 0" range="-0.35 0.35" limited="true" stiffness="1.2" damping="0.14" armature="0.002"/>
+                <joint name="foot_pitch_l_joint" type="hinge" axis="0 -1 0" range="-1.10 1.10" limited="true" armature="0.004" damping="0.12"/>
+                <inertial pos="+0.008 0 -0.004" mass="0.014" diaginertia="1.2e-5 1.8e-5 1.8e-5"/>
+                <geom name="foot_hub_geom_l" class="mech_visual" mesh="m_foot_hub_l" material="mat_ti"/>
+                <!-- Main heel & lateral tripod stability rubberized pads (contype/conaffinity=1) -->
+                <geom name="foot_heel_pad_l" type="capsule" fromto="-0.006 0 -0.0045 +0.016 0 -0.0045" size="0.0045" friction="1.8 0.02 0.01" solref="0.006 1" solimp="0.92 0.98 0.001" material="mat_claw_horn" contype="1" conaffinity="1"/>
+
+                <body name="toe_front_l" pos="+0.018 0 -0.003">
+                  <joint name="toe_front_l_joint" type="hinge" axis="0 -1 0" range="-0.25 1.15" limited="true" armature="0.0008" damping="0.02"/>
+                  <inertial pos="0.020 0 0" mass="0.004" diaginertia="3e-6 3e-6 4e-6"/>
+                  <geom name="toe_front_geom_l" class="mech_visual" mesh="m_toe_front_l" material="mat_claw_horn"/>
+                  <geom name="toe_pad_mid_l" type="capsule" fromto="0 0 -0.0012 +0.044 0 -0.0018" size="0.0042" friction="1.8 0.02 0.01" solref="0.006 1" solimp="0.92 0.98 0.001" material="mat_claw_horn" contype="1" conaffinity="1"/>
+                  <geom name="toe_pad_in_l" type="capsule" fromto="0 0.0080 -0.0012 +0.038 0.0260 -0.0018" size="0.0040" friction="1.8 0.02 0.01" solref="0.006 1" solimp="0.92 0.98 0.001" material="mat_claw_horn" contype="1" conaffinity="1"/>
+                  <geom name="toe_pad_out_l" type="capsule" fromto="0 -0.0080 -0.0012 +0.038 -0.0260 -0.0018" size="0.0040" friction="1.8 0.02 0.01" solref="0.006 1" solimp="0.92 0.98 0.001" material="mat_claw_horn" contype="1" conaffinity="1"/>
+                  <site name="site_toe_fwd_cable_l" pos="+0.012 0 +0.002" size="0.0015" material="mat_brass"/>
+                </body>
+
+                <body name="toe_rear_l" pos="-0.016 0 -0.003">
+                  <joint name="toe_rear_l_joint" type="hinge" axis="0 1 0" range="-0.25 1.15" limited="true" armature="0.0008" damping="0.02"/>
+                  <inertial pos="-0.015 0 0" mass="0.003" diaginertia="2e-6 2e-6 2e-6"/>
+                  <geom name="toe_rear_geom_l" class="mech_visual" mesh="m_toe_rear_l" material="mat_claw_horn"/>
+                  <geom name="toe_pad_rear_l" type="capsule" fromto="0 0 -0.0012 -0.028 0 -0.0018" size="0.0042" friction="1.8 0.02 0.01" solref="0.006 1" solimp="0.92 0.98 0.001" material="mat_claw_horn" contype="1" conaffinity="1"/>
+                  <site name="site_toe_aft_cable_l" pos="-0.006 0 +0.002" size="0.0015" material="mat_brass"/>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+      <!-- ==================== R MOTORIZED RAVEN LEG ASSEMBLY ==================== -->
+      <!-- Pelvis-mounted Hip Abduction & Knee Actuator Housing -->
+      <geom name="abd_servo_r" class="mech_visual" mesh="m_leg_servo" pos="-0.005 -0.0420 -0.002" euler="0 0 1.5708" material="mat_alu"/>
+
+      <body name="hip_yoke_r" pos="-0.005 -0.0580 -0.015">
+        <joint name="hip_abd_r_joint" type="hinge" axis="1 0 0" range="-0.42 0.42" limited="true" armature="0.005" damping="0.18"/>
+        <inertial pos="0 0 0" mass="0.025" diaginertia="1.5e-5 1.5e-5 1.5e-5"/>
+        <geom name="yoke_geom_r" class="mech_visual" mesh="m_hip_yoke_r" material="mat_carbon"/>
+        <geom name="hip_servo_geom_r" class="mech_visual" mesh="m_leg_servo" pos="0 -0.0140 0" material="mat_alu"/>
+        <geom name="knee_servo_geom_r" class="mech_visual" mesh="m_leg_servo" pos="-0.024 -0.0140 +0.016" material="mat_ti"/>
+
+        <!-- Pelvis-mounted Rotating Brass Knee Drive Horn + Titanium Pushrod Link -->
+        <body name="knee_horn_r" pos="-0.024 -0.0240 +0.016">
+          <joint name="knee_horn_r_joint" type="hinge" axis="0 1 0" armature="0.0005" damping="0.005"/>
+          <inertial pos="0.012 0 0" mass="0.004" diaginertia="2e-6 2e-6 2e-6"/>
+          <geom name="knee_horn_geom_r" class="mech_visual" mesh="m_leg_horn" material="mat_brass"/>
+          <site name="site_knee_horn_r" pos="+0.024 0 0" size="0.0024" material="mat_brass"/>
+        </body>
+
+        <!-- SEGMENT 1: 3-DOF Hip Ball Joint (Abduction -> Hip Yaw Rotation -> Hip Pitch Femur) -->
+        <body name="femur_r" pos="0 0 0">
+          <joint name="hip_yaw_r_joint" type="hinge" axis="0 0 1" range="-0.42 0.42" limited="true" armature="0.004" damping="0.14"/>
+          <joint name="hip_pitch_r_joint" type="hinge" axis="0 -1 0" range="-0.55 1.85" limited="true" armature="0.008" damping="0.22"/>
+          <inertial pos="0 0 -0.0360" mass="0.028" diaginertia="3e-5 3e-5 1e-5"/>
+          <geom name="femur_geom_r" class="mech_visual" mesh="m_femur_r" material="mat_ti"/>
+
+          <!-- SEGMENT 2: Tibiotarsus (L2 = 92 mm; +q bends backward behind femur!) -->
+          <body name="tibia_r" pos="0 0 -0.0720">
+            <joint name="knee_pitch_r_joint" type="hinge" axis="0 1 0" range="0.12 2.40" limited="true" armature="0.008" damping="0.22"/>
+            <inertial pos="0 0 -0.0460" mass="0.024" diaginertia="3e-5 3e-5 1e-5"/>
+            <geom name="tibia_geom_r" class="mech_visual" mesh="m_tibia_r" material="mat_alu"/>
+            <site name="site_tibia_clevis_r" pos="+0.014 -0.0140 +0.022" size="0.0022" material="mat_ti"/>
+            <site name="site_tibia_spring_r" pos="-0.018 0 -0.044" size="0.0022" material="mat_brass"/>
+
+            <!-- SEGMENT 3: Tarsometatarsus (L3 = 68 mm; +q drives ankle forward/catapult jump) -->
+            <body name="tarsus_r" pos="0 0 -0.0920">
+              <joint name="ankle_pitch_r_joint" type="hinge" axis="0 -1 0" range="-0.35 1.90" limited="true" armature="0.006" damping="0.16"/>
+              <inertial pos="0 0 -0.0340" mass="0.016" diaginertia="1.5e-5 1.5e-5 5e-6"/>
+              <geom name="tarsus_geom_r" class="mech_visual" mesh="m_tarsus_r" material="mat_carbon"/>
+              <site name="site_tarsus_spring_r" pos="-0.019 0 -0.014" size="0.0022" material="mat_brass"/>
+              <site name="site_tarsus_tendon_r" pos="-0.007 0 -0.056" size="0.0018" material="mat_dyneema"/>
+
+              <!-- SEGMENT 4: Broad 4-Toe Eagle Talon Foot (subtalar roll compliance + active level pitch!) -->
+              <body name="foot_r" pos="0 0 -0.0680">
+                <joint name="foot_roll_r_joint" type="hinge" axis="1 0 0" range="-0.35 0.35" limited="true" stiffness="1.2" damping="0.14" armature="0.002"/>
+                <joint name="foot_pitch_r_joint" type="hinge" axis="0 -1 0" range="-1.10 1.10" limited="true" armature="0.004" damping="0.12"/>
+                <inertial pos="+0.008 0 -0.004" mass="0.014" diaginertia="1.2e-5 1.8e-5 1.8e-5"/>
+                <geom name="foot_hub_geom_r" class="mech_visual" mesh="m_foot_hub_r" material="mat_ti"/>
+                <!-- Main heel & lateral tripod stability rubberized pads (contype/conaffinity=1) -->
+                <geom name="foot_heel_pad_r" type="capsule" fromto="-0.006 0 -0.0045 +0.016 0 -0.0045" size="0.0045" friction="1.8 0.02 0.01" solref="0.006 1" solimp="0.92 0.98 0.001" material="mat_claw_horn" contype="1" conaffinity="1"/>
+
+                <body name="toe_front_r" pos="+0.018 0 -0.003">
+                  <joint name="toe_front_r_joint" type="hinge" axis="0 -1 0" range="-0.25 1.15" limited="true" armature="0.0008" damping="0.02"/>
+                  <inertial pos="0.020 0 0" mass="0.004" diaginertia="3e-6 3e-6 4e-6"/>
+                  <geom name="toe_front_geom_r" class="mech_visual" mesh="m_toe_front_r" material="mat_claw_horn"/>
+                  <geom name="toe_pad_mid_r" type="capsule" fromto="0 0 -0.0012 +0.044 0 -0.0018" size="0.0042" friction="1.8 0.02 0.01" solref="0.006 1" solimp="0.92 0.98 0.001" material="mat_claw_horn" contype="1" conaffinity="1"/>
+                  <geom name="toe_pad_in_r" type="capsule" fromto="0 -0.0080 -0.0012 +0.038 -0.0260 -0.0018" size="0.0040" friction="1.8 0.02 0.01" solref="0.006 1" solimp="0.92 0.98 0.001" material="mat_claw_horn" contype="1" conaffinity="1"/>
+                  <geom name="toe_pad_out_r" type="capsule" fromto="0 0.0080 -0.0012 +0.038 0.0260 -0.0018" size="0.0040" friction="1.8 0.02 0.01" solref="0.006 1" solimp="0.92 0.98 0.001" material="mat_claw_horn" contype="1" conaffinity="1"/>
+                  <site name="site_toe_fwd_cable_r" pos="+0.012 0 +0.002" size="0.0015" material="mat_brass"/>
+                </body>
+
+                <body name="toe_rear_r" pos="-0.016 0 -0.003">
+                  <joint name="toe_rear_r_joint" type="hinge" axis="0 1 0" range="-0.25 1.15" limited="true" armature="0.0008" damping="0.02"/>
+                  <inertial pos="-0.015 0 0" mass="0.003" diaginertia="2e-6 2e-6 2e-6"/>
+                  <geom name="toe_rear_geom_r" class="mech_visual" mesh="m_toe_rear_r" material="mat_claw_horn"/>
+                  <geom name="toe_pad_rear_r" type="capsule" fromto="0 0 -0.0012 -0.028 0 -0.0018" size="0.0042" friction="1.8 0.02 0.01" solref="0.006 1" solimp="0.92 0.98 0.001" material="mat_claw_horn" contype="1" conaffinity="1"/>
+                  <site name="site_toe_aft_cable_r" pos="-0.006 0 +0.002" size="0.0015" material="mat_brass"/>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <tendon>
+    <spatial name="rod_knee_l" width="0.0026" material="mat_ti">
+      <site site="site_knee_horn_l"/>
+      <site site="site_tibia_clevis_l"/>
+    </spatial>
+    <spatial name="spring_ankle_l" width="0.0028" material="mat_lipo" stiffness="14.0" damping="0.8">
+      <site site="site_tibia_spring_l"/>
+      <site site="site_tarsus_spring_l"/>
+    </spatial>
+    <spatial name="talon_cable_l" width="0.0014" material="mat_dyneema">
+      <site site="site_tarsus_tendon_l"/>
+      <site site="site_toe_aft_cable_l"/>
+      <site site="site_toe_fwd_cable_l"/>
+    </spatial>
+    <spatial name="rod_knee_r" width="0.0026" material="mat_ti">
+      <site site="site_knee_horn_r"/>
+      <site site="site_tibia_clevis_r"/>
+    </spatial>
+    <spatial name="spring_ankle_r" width="0.0028" material="mat_lipo" stiffness="14.0" damping="0.8">
+      <site site="site_tibia_spring_r"/>
+      <site site="site_tarsus_spring_r"/>
+    </spatial>
+    <spatial name="talon_cable_r" width="0.0014" material="mat_dyneema">
+      <site site="site_tarsus_tendon_r"/>
+      <site site="site_toe_aft_cable_r"/>
+      <site site="site_toe_fwd_cable_r"/>
+    </spatial>
+  </tendon>
+
+  <equality>
+    <joint name="eq_knee_horn_l" joint1="knee_horn_l_joint" joint2="knee_pitch_l_joint" polycoef="0 0.72 0 0 0" solref="0.004 1"/>
+    <joint name="eq_toe_rear_l" joint1="toe_rear_l_joint" joint2="toe_front_l_joint" polycoef="0 1.00 0 0 0" solref="0.004 1"/>
+    <joint name="eq_knee_horn_r" joint1="knee_horn_r_joint" joint2="knee_pitch_r_joint" polycoef="0 0.72 0 0 0" solref="0.004 1"/>
+    <joint name="eq_toe_rear_r" joint1="toe_rear_r_joint" joint2="toe_front_r_joint" polycoef="0 1.00 0 0 0" solref="0.004 1"/>
+  </equality>
+
+  <actuator>
+    <general name="Walk_Speed (0..1)" joint="hip_pitch_l_joint" gainprm="0 0 0" ctrllimited="true" ctrlrange="0 1"/>
+    <general name="Turn_Steer (-1..+1)" joint="hip_pitch_l_joint" gainprm="0 0 0" ctrllimited="true" ctrlrange="-1 1"/>
+    <general name="Jump_Trigger (0/1)" joint="hip_pitch_l_joint" gainprm="0 0 0" ctrllimited="true" ctrlrange="0 1"/>
+    <general name="SlowMo (0.05..1)" joint="hip_pitch_l_joint" gainprm="0 0 0" ctrllimited="true" ctrlrange="0.05 1.0"/>
+    <position name="Hip_Abd_L" joint="hip_abd_l_joint" kp="56.0" kv="3.6" ctrllimited="true" ctrlrange="-0.40 0.40"/>
+    <position name="Hip_Abd_R" joint="hip_abd_r_joint" kp="56.0" kv="3.6" ctrllimited="true" ctrlrange="-0.40 0.40"/>
+    <position name="Hip_Pitch_L" joint="hip_pitch_l_joint" kp="72.0" kv="3.8" ctrllimited="true" ctrlrange="-0.55 1.85"/>
+    <position name="Hip_Pitch_R" joint="hip_pitch_r_joint" kp="72.0" kv="3.8" ctrllimited="true" ctrlrange="-0.55 1.85"/>
+    <position name="Knee_Pitch_L" joint="knee_pitch_l_joint" kp="72.0" kv="3.8" ctrllimited="true" ctrlrange="0.12 2.40"/>
+    <position name="Knee_Pitch_R" joint="knee_pitch_r_joint" kp="72.0" kv="3.8" ctrllimited="true" ctrlrange="0.12 2.40"/>
+    <position name="Ankle_Pitch_L" joint="ankle_pitch_l_joint" kp="60.0" kv="3.0" ctrllimited="true" ctrlrange="-0.35 1.90"/>
+    <position name="Ankle_Pitch_R" joint="ankle_pitch_r_joint" kp="60.0" kv="3.0" ctrllimited="true" ctrlrange="-0.35 1.90"/>
+    <position name="Foot_Pitch_L" joint="foot_pitch_l_joint" kp="28.0" kv="2.0" ctrllimited="true" ctrlrange="-1.10 1.10"/>
+    <position name="Foot_Pitch_R" joint="foot_pitch_r_joint" kp="28.0" kv="2.0" ctrllimited="true" ctrlrange="-1.10 1.10"/>
+    <position name="Talon_Grip_L" joint="toe_front_l_joint" kp="6.0" kv="0.4" ctrllimited="true" ctrlrange="-0.20 1.10"/>
+    <position name="Talon_Grip_R" joint="toe_front_r_joint" kp="6.0" kv="0.4" ctrllimited="true" ctrlrange="-0.20 1.10"/>
+    <position name="Hip_Yaw_L" joint="hip_yaw_l_joint" kp="36.0" kv="2.2" ctrllimited="true" ctrlrange="-0.40 0.40"/>
+    <position name="Hip_Yaw_R" joint="hip_yaw_r_joint" kp="36.0" kv="2.2" ctrllimited="true" ctrlrange="-0.40 0.40"/>
+  </actuator>
+</mujoco>

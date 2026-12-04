@@ -1,0 +1,138 @@
+# Project Aquila Orni-2 — Single Verified Piece-by-Piece Engineering Specification
+# Authoritative baseline: Eagle_Ornithopter_Week1/ + Rev-C manufacturable gear center distances.
+# Coordinate Convention (MuJoCo & Assembly Frame):
+#   Origin: Chassis CoM-centered during full flight; each standalone part module also mounts cleanly on test bench.
+#   +X Forward (toward beak), +Y Port (Left wing), +Z Up.
+
+metadata:
+  name: "Aquila Orni-2"
+  revision: "V4 Piece-by-Piece Verified Build"
+  frame: "+X Forward, +Y Port(Left), +Z Up (meters, kg, rad, N, N*m)"
+
+powertrain:
+  motor_model: "Sunnysky X2830-1000KV"
+  kv_rpm_per_v: 1000.0
+  rm_ohm: 0.085
+  i0_no_load_a: 0.60
+  max_continuous_current_a: 15.0
+  max_burst_current_a: 21.0
+  max_continuous_power_w: 180.0
+  esc_efficiency: 0.96
+  motor_mass_kg: 0.052
+  rotor_bell_mass_kg: 0.022
+  stator_mount_mass_kg: 0.030
+  rotor_outer_dia_m: 0.035
+  motor_length_m: 0.030
+  shaft_dia_m: 0.004
+  rotor_inertia_xx_kg_m2: 0.000014
+  battery_3s_1300mah:
+    nominal_v: 11.10
+    full_v: 12.60
+    start_v: 12.20
+    empty_v: 9.90
+    capacity_ah: 1.300
+    internal_resistance_ohm: 0.018
+    mass_kg: 0.145
+    cg_slide_limit_m: 0.014
+
+gearbox_24_to_1:
+  total_ratio: 24.0
+  gearbox_efficiency: 0.902
+  stage1:
+    pinion_teeth: 12
+    gear_teeth: 60
+    module_mm: 0.50
+    pressure_angle_deg: 20.0
+    center_dist_mm: 18.000
+    pinion_face_mm: 6.0
+    gear_face_mm: 5.0
+  stage2:
+    pinion_teeth: 10
+    gear_teeth: 48
+    module_mm: 0.80
+    pressure_angle_deg: 20.0
+    center_dist_mm: 23.200
+    pinion_face_mm: 8.0
+    gear_face_mm: 7.0
+
+fourbar:
+  l1_ground_mm: 76.2775
+  l2_crank_mm: 20.779
+  l3_coupler_mm: 65.000
+  l4_rocker_mm: 45.000
+  nominal_stroke_deg: 55.00
+  semi_stroke_deg: 27.50
+  min_transmission_deg: 57.19
+
+airframe:
+  target_total_mass_kg: 0.950
+  total_mass_kg: 0.950
+  gravity_m_s2: 9.80665
+  wingspan_m: 1.500
+  semi_span_moving_m: 0.700
+  root_chord_m: 0.300
+  tip_chord_m: 0.160
+  tail_gimbal_x_ned_m: 0.320
+  fuselage_frontal_area_m2: 0.024
+  fuselage_cd0: 0.21
+  com_ned_m:
+    x: 0.080270
+    y: 0.000000
+    z: 0.019280
+
+wing:
+  wingspan_m: 1.500
+  semi_span_moving_m: 0.700
+  hinge_x_ned_m: 0.048
+  hinge_y_offset_m: 0.050
+  wrist_fold_span_mm: 330.0
+  root_chord_m: 0.300
+  tip_chord_m: 0.160
+  mac_exact_m: 0.2371
+  area_total_geom_m2: 0.3520
+  aspect_ratio_geom: 6.392
+  glenohumeral_forward_cant_deg: 5.0
+  root_dihedral_bias_deg: 2.5
+  glide_lock_dihedral_deg: 3.5
+  root_incidence_deg: 2.5
+  static_washout_tip_deg: -2.0
+  slotted_primaries:
+    count: 5
+    start_span_m: 0.570
+    end_span_m: 0.750
+    tucker_span_efficiency_closed: 0.82
+    tucker_span_efficiency_slotted: 0.96
+  morphing:
+    max_fold_fraction: 0.30
+    max_fold_deg: 28.0
+    root_twist_limit_deg: 12.0
+    alula_max_deg: 25.0
+
+empennage:
+  gimbal_x_ned_m: 0.320
+  gimbal_z_ned_m: 0.010
+  tail_arm_m: 0.340
+  tail_chord_m: 0.220
+  cruise_span_m: 0.300
+  flare_span_m: 0.460
+  area_nominal_m2: 0.078
+  area_min_m2: 0.050
+  area_max_m2: 0.098
+  pitch_limit_deg: 25.0
+  yaw_limit_deg: 20.0
+  cla_per_rad: 3.40
+  downwash_factor: 0.72
+
+aerodynamics:
+  rho_sea_level_kg_m3: 1.225
+  blade_elements_per_wing: 24
+  cl_alpha_per_rad: 5.25
+  cl0_cambered: 0.42
+  cd0_wing: 0.022
+  alpha_stall_deg: 16.0
+  leading_edge_suction_eta: 0.76
+  aeroelastic_twist_gain: 0.068
+  upstroke_venting_drag_factor: 0.42
+  cruise_nominal_airspeed_m_s: 8.50
+  cruise_nominal_freq_hz: 3.20
+  dash_airspeed_m_s: 11.50

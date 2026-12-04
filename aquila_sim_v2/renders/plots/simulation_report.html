@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Project Aquila Orni-2 — MuJoCo Lab Verification Report</title>
+<style>
+  body { font-family: "Segoe UI", Arial, sans-serif; margin: 24px auto; max-width: 1040px; background: #f8fafc; color: #102a43; line-height: 1.5; }
+  h1, h2 { margin-bottom: 6px; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 16px 0 24px; }
+  .kpi { background: #fff; border: 1px solid #d9e2ec; border-radius: 8px; padding: 12px; }
+  .kpi .lbl { font-size: 11px; color: #627d98; text-transform: uppercase; }
+  .kpi .val { font-size: 20px; font-weight: 700; color: #0e7c86; }
+  .card { background: #fff; border: 1px solid #d9e2ec; border-radius: 10px; padding: 16px; margin-bottom: 22px; }
+  img.viz { width: 100%; border-radius: 6px; border: 1px solid #d9e2ec; }
+  .renders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+</style>
+</head>
+<body>
+<h1>Project Aquila Orni-2 — MuJoCo Rigid-Body Simulation Lab Report</h1>
+<p>Verified physical powertrain (Sunnysky X2830-1000KV + 24:1 gearbox + 4-bar linkage), wind-axis 24-strip DeLaurier unsteady aerodynamics, full-body ground contact colliders, and 11-DOF RAVEN leg cliff/ground dynamics.</p>
+
+<div class="kpi-grid">
+  <div class="kpi"><div class="lbl">Peak Climb Vz</div><div class="val">+4.28 m/s</div></div>
+  <div class="kpi"><div class="lbl">M-Swoop Peak Airspeed</div><div class="val">15.9 m/s</div></div>
+  <div class="kpi"><div class="lbl">Flare End Airspeed</div><div class="val">6.2 m/s</div></div>
+  <div class="kpi"><div class="lbl">Motor-Off Soar Thrust</div><div class="val">0.000 N</div></div>
+  <div class="kpi"><div class="lbl">Max 0 Hz Static CL / L:D</div><div class="val">1.83 / 22.3</div></div>
+  <div class="kpi"><div class="lbl">Peak Jump Foot GRF_z</div><div class="val">189.0 N</div></div>
+  <div class="kpi"><div class="lbl">Valley Touchdown Min Z</div><div class="val">+0.010 m</div></div>
+  <div class="kpi"><div class="lbl">Max 4-Bar Pin Error</div><div class="val">0.2064 mm</div></div>
+</div>
+
+<div class="card"><h2>MuJoCo OpenGL Live Force Vector & Ground Contact Renders</h2>
+<div class="renders">
+  <div><img class="viz" src="../stage4/stage4_vectors_climb.png" alt="Power Climb Vectors"><p><small>Climb: wing lift/thrust arrows + CoM net force vs gravity + wake trail.</small></p></div>
+  <div><img class="viz" src="../stage4/stage4_vectors_swoop_bank.png" alt="Bank Turn Vectors"><p><small>Coordinated bank turn: tail roll/yaw vectors + wing twist asymmetry.</small></p></div>
+  <div><img class="viz" src="../stage4/stage4_vectors_flare.png" alt="Flare Airbrake Vectors"><p><small>Extended flare airbrake: amber post-stall strips + wide tail deceleration.</small></p></div>
+  <div><img class="viz" src="../stage4/stage4_valley_touchdown.png" alt="Valley Runway Touchdown"><p><small>Valley runway contact: solid foot/body ground colliders hold eagle cleanly above Z = 0.</small></p></div>
+</div></div>
+
+<div class="card"><img class="viz" src="01_wingbeat_cycle.svg" alt="Wingbeat Cycle"></div>
+<div class="card"><img class="viz" src="02_mission_trajectory.svg" alt="Mission Trajectory"></div>
+<div class="card"><img class="viz" src="03_aero_stall_polar.svg" alt="Aero Stall Polar"></div>
+<div class="card"><img class="viz" src="04_cg_tail_authority.svg" alt="CG Rail and Tail Trim"></div>
+<div class="card"><img class="viz" src="05_flight_envelope_sweep.svg" alt="Flight Envelope Sweep"></div>
+<div class="card"><img class="viz" src="06_legs_grf_and_gust_recovery.svg" alt="Leg Jump GRF and Gust Recovery"></div>
+
+<p><small>Raw CSV logs saved alongside SVGs: <code>01_wingbeat_cycle.csv</code> .. <code>06_legs_grf_and_gust_recovery.csv</code>. Live streaming viewer scope available anytime via <code>launch_stage4_cliff_flight.ps1</code> (press <b>[B]</b>).</small></p>
+</body>
+</html>

@@ -1,0 +1,272 @@
+<mujoco model="aquila_m2_windtunnel">
+  <compiler meshdir="../meshes"/>
+  <include file="aquila_defaults.xml"/>
+
+  <asset>
+    <material name="mat_wing_brown" rgba="0.32 0.21 0.12 1" specular="0.15" shininess="0.25"/>
+    <material name="mat_wing_tan" rgba="0.48 0.34 0.20 1" specular="0.15" shininess="0.25"/>
+    <material name="mat_wing_tip" rgba="0.24 0.16 0.10 1" specular="0.20" shininess="0.30"/>
+    <material name="mat_lipo" rgba="0.88 0.70 0.08 1" specular="0.25" shininess="0.40"/>
+    <material name="mat_wire_red" rgba="0.82 0.12 0.10 1"/>
+    <material name="mat_wire_blk" rgba="0.10 0.10 0.12 1"/>
+
+    <mesh name="m_g12" file="drivetrain/gear_12t_m05.obj"/>
+    <mesh name="m_g60" file="drivetrain/gear_60t_m05.obj"/>
+    <mesh name="m_g10" file="drivetrain/gear_10t_m08.obj"/>
+    <mesh name="m_g48" file="drivetrain/gear_48t_m08.obj"/>
+    <mesh name="m_motor_stator" file="drivetrain/motor_stator_clean.obj"/>
+    <mesh name="m_motor_bell" file="drivetrain/motor_bell_clean.obj"/>
+    <mesh name="m_motor_shaft" file="drivetrain/motor_shaft_4mm.obj"/>
+    <mesh name="m_crank" file="drivetrain/crank_arm_21mm.obj"/>
+    <mesh name="m_conrod" file="drivetrain/conrod_65mm.obj"/>
+
+    <mesh name="m_rocker_l" file="airframe/rocker_cuff_L.obj"/>
+    <mesh name="m_rocker_r" file="airframe/rocker_cuff_R.obj"/>
+    <mesh name="m_wing_in_l" file="airframe/wing_inner_L.obj"/>
+    <mesh name="m_wing_in_r" file="airframe/wing_inner_R.obj"/>
+    <mesh name="m_alula_l" file="airframe/alula_L.obj"/>
+    <mesh name="m_alula_r" file="airframe/alula_R.obj"/>
+    <mesh name="m_wing_out_l" file="airframe/wing_outer_L.obj"/>
+    <mesh name="m_wing_out_r" file="airframe/wing_outer_R.obj"/>
+    <mesh name="m_fuselage" file="airframe/fuselage_frame.obj"/>
+    <mesh name="m_battery" file="airframe/battery_3s_pack.obj"/>
+    <mesh name="m_tail_vane" file="airframe/tail_trim_vane.obj"/>
+  </asset>
+
+  <worldbody>
+    <light pos="0.8 -0.9 1.6" dir="-0.45 0.50 -0.75" diffuse="0.95 0.95 0.95" castshadow="true"/>
+    <geom name="floor" type="plane" size="5 5 0.1" pos="0 0 0" material="mat_floor"/>
+
+    <!-- Lab Wind-Tunnel Vertical Heave & Pitch-Gimbal Stand (0.92m tall clear height so wings NEVER touch floor!) -->
+    <body name="tunnel_post" pos="0 0 0">
+      <geom name="stand_base" type="cylinder" size="0.20 0.008" pos="-0.160 0 0.008" material="mat_carbon" contype="0" conaffinity="0" group="1"/>
+      <geom name="stand_mast" type="cylinder" size="0.008 0.850" pos="-0.160 0 0.858" material="mat_alu" contype="0" conaffinity="0" group="1"/>
+
+      <body name="gimbal_carriage" pos="-0.160 0 0.920">
+        <!-- Damped Vertical Heave Joint (fluid air-cushion damping eliminates wild bouncing, zero floor reach!) -->
+        <joint name="rig_heave_joint" type="slide" axis="0 0 1" range="-0.25 0.65" limited="true" damping="2.2"/>
+        <inertial pos="0.128 0 -0.050" mass="0.005" diaginertia="0.00001 0.00001 0.00001"/>
+        <geom name="heave_collar" type="cylinder" size="0.015 0.016" material="mat_ti" contype="0" conaffinity="0" group="1"/>
+        <!-- Cantilever Twin-Fork Gimbal Arm reaching below keel & outboard of +/-21mm battery rail -->
+        <geom name="sting_vert" type="box" size="0.006 0.006 0.055" pos="0 0 -0.055" material="mat_alu" contype="0" conaffinity="0" group="1"/>
+        <geom name="sting_fwd" type="box" size="0.068 0.006 0.006" pos="0.064 0 -0.112" material="mat_alu" contype="0" conaffinity="0" group="1"/>
+        <geom name="sting_cross" type="box" size="0.005 0.032 0.005" pos="0.128 0 -0.112" material="mat_alu" contype="0" conaffinity="0" group="1"/>
+        <geom name="sting_fork_l" type="box" size="0.005 0.004 0.050" pos="0.128 +0.030 -0.062" material="mat_alu" contype="0" conaffinity="0" group="1"/>
+        <geom name="sting_fork_r" type="box" size="0.005 0.004 0.050" pos="0.128 -0.030 -0.062" material="mat_alu" contype="0" conaffinity="0" group="1"/>
+        <geom name="sting_piv_pin" type="cylinder" size="0.003 0.034" euler="1.5707963 0 0" pos="0.128 0 -0.0115" material="mat_steel" contype="0" conaffinity="0" group="1"/>
+
+        <!-- Bird Pitch Gimbal at Aircraft CoM (X = -0.032 m in airframe frame -> world X = -0.032) -->
+        <body name="airframe" pos="0.160 0 0">
+          <!-- Gimbal centered at CoM offset (-0.032, 0, -0.0115) in airframe frame; gentle roll centering spring -->
+          <joint name="rig_pitch_joint" type="hinge" axis="0 1 0" pos="-0.032 0 -0.0115" range="-0.60 0.60" limited="true" damping="0.18"/>
+          <joint name="rig_roll_joint" type="hinge" axis="1 0 0" pos="-0.032 0 -0.0115" range="-0.35 0.35" limited="true" stiffness="3.2" damping="0.65"/>
+          <!-- Main Chassis & Avionics Mass (0.444 kg so total flying bird + tail vane + 145g battery + wings = 0.950 kg exact!) -->
+          <inertial pos="-0.032 0 -0.0115" mass="0.444" diaginertia="0.0160 0.0240 0.0350"/>
+          <geom name="chassis_geom" class="mech_visual" mesh="m_fuselage" material="mat_carbon"/>
+
+          <!-- ESC Power Pad Anchor Sites for Dynamic XT60 Battery Cables -->
+          <site name="esc_pad_pos" pos="-0.004 +0.005 -0.022" size="0.002"/>
+          <site name="esc_pad_neg" pos="-0.004 -0.005 -0.022" size="0.002"/>
+          <site name="cable_loop_pos" pos="-0.026 +0.012 -0.070" size="0.002"/>
+          <site name="cable_loop_neg" pos="-0.026 -0.012 -0.070" size="0.002"/>
+
+          <!-- Physical Sliding 3S 1300mAh LiPo Battery (145 g, +X Forward = Nose-Down Pitch Trim, +/-14 mm rail!) -->
+          <body name="battery_3s" pos="-0.072 0 -0.042">
+            <joint name="battery_slide_joint" type="slide" axis="1 0 0" range="-0.014 0.014" limited="true" damping="2.0"/>
+            <inertial pos="0 0 0" mass="0.145" diaginertia="0.00009 0.00009 0.00009"/>
+            <geom name="lipo_geom" class="mech_visual" mesh="m_battery" material="mat_lipo"/>
+            <site name="bat_xt60_pos" pos="+0.036 +0.006 0" size="0.002"/>
+            <site name="bat_xt60_neg" pos="+0.036 -0.006 0" size="0.002"/>
+          </body>
+
+          <!-- Aft Pitch Trim Stabilizer Surface (+q_tail = trailing edge UP = nose-UP trim moment) -->
+          <body name="tail_trim_vane" pos="-0.290 0 -0.008">
+            <joint name="tail_pitch_joint" type="hinge" axis="0 -1 0" range="-0.44 0.44" limited="true" damping="0.08"/>
+            <inertial pos="-0.06 0 0" mass="0.012" diaginertia="0.00003 0.00003 0.00006"/>
+            <geom name="tail_vane_geom" class="mech_visual" mesh="m_tail_vane" material="mat_wing_brown"/>
+          </body>
+
+      <!-- ==================== L POWERTRAIN + MORPHING WING ==================== -->
+      <geom name="firewall_l" type="box" size="0.0015 0.0220 0.0365" pos="0.033000 0.030000 -0.0595" material="mat_carbon" contype="0" conaffinity="0" group="1"/>
+      <geom name="mount_flange_l" type="cylinder" size="0.0145 0.0020" euler="0 1.5707963 0" pos="0.033000 0.028000 -0.028857" material="mat_alu" contype="0" conaffinity="0" group="1"/>
+      <geom name="mount_lug_l" type="box" size="0.0015 0.0085 0.0055" pos="0.033000 0.036000 -0.028857" material="mat_alu" contype="0" conaffinity="0" group="1"/>
+      <geom name="stator_l" type="mesh" mesh="m_motor_stator" material="mat_copper" pos="0.027500 0.028000 -0.028857" contype="0" conaffinity="0" group="1"/>
+      <geom name="post_mot_l" type="cylinder" size="0.0040 0.0015" euler="0 1.5707963 0" pos="0.033000 0.042000 -0.028857" contype="0" conaffinity="0" group="1" material="mat_ti"/>
+      <geom name="brg_lay_l" type="cylinder" size="0.0042 0.0015" euler="0 1.5707963 0" pos="0.031750 0.016500 -0.042705" contype="0" conaffinity="0" group="1" material="mat_alu"/>
+      <geom name="brg_o2_l" type="cylinder" size="0.0055 0.0043" euler="0 1.5707963 0" pos="0.028750 0.010084 -0.065000" contype="0" conaffinity="0" group="1" material="mat_alu"/>
+      <geom name="sh_col_l" type="box" size="0.0030 0.0045 0.0490" pos="0.004000 0.050000 -0.0490" material="mat_carbon" contype="0" conaffinity="0" group="1"/>
+      <geom name="sh_brg_l" type="cylinder" size="0.0048 0.0055" euler="0 1.5707963 0" pos="0.009500 0.050000 0.000000" contype="0" conaffinity="0" group="1" material="mat_alu"/>
+      <geom name="pin_o4_l" type="cylinder" size="0.0026 0.0045" euler="0 1.5707963 0" pos="0.012000 0.050000 0.000000" material="mat_steel" contype="0" conaffinity="0" group="1"/>
+
+      <body name="motor_l" pos="0.027500 0.028000 -0.028857">
+        <joint name="motor_l_joint" type="hinge" axis="1 0 0"/>
+        <inertial pos="0.016 0 0" mass="0.022" diaginertia="0.000014 0.000010 0.000010"/>
+        <geom name="bell_l" class="mech_visual" mesh="m_motor_bell" material="mat_bell"/>
+        <geom name="mshaft_l" class="mech_visual" mesh="m_motor_shaft" material="mat_steel"/>
+        <geom name="g12_l" class="mech_visual" mesh="m_g12" material="mat_brass" euler="-2.263849 0 0"/>
+      </body>
+
+      <body name="layshaft_l" pos="0.020500 0.016500 -0.042705">
+        <joint name="layshaft_l_joint" type="hinge" axis="1 0 0"/>
+        <inertial pos="0.0035 0 0" mass="0.015" diaginertia="0.000007 0.000004 0.000004"/>
+        <geom name="lay_rod_l" type="cylinder" size="0.0020 0.0075" euler="0 1.5707963 0" pos="0.003500 0 0" material="mat_steel" contype="0" conaffinity="0" group="1"/>
+        <geom name="g60_l" class="mech_visual" mesh="m_g60" material="mat_pom" pos="0.007000 0 0" euler="0.930104 0 0"/>
+        <geom name="g10_l" class="mech_visual" mesh="m_g10" material="mat_steel" pos="0 0 0" euler="-1.851000 0 0"/>
+      </body>
+
+      <body name="crank_l" pos="0.012000 0.010084 -0.065000">
+        <joint name="crank_l_joint" type="hinge" axis="1 0 0"/>
+        <inertial pos="0.004 0 -0.008" mass="0.024" diaginertia="0.000016 0.000011 0.000011"/>
+        <geom name="crk_rod_l" type="cylinder" size="0.0040 0.0080" euler="0 1.5707963 0" pos="0.004250 0 0" material="mat_steel" contype="0" conaffinity="0" group="1"/>
+        <geom name="g48_l" class="mech_visual" mesh="m_g48" material="mat_alu" pos="0.008500 0 0" euler="1.356042 0 0"/>
+        <geom name="crk_arm_l" class="mech_visual" mesh="m_crank" material="mat_ti"/>
+        <body name="conrod_l" pos="0 0 -0.020779">
+          <joint name="conrod_l_joint" type="hinge" axis="1 0 0"/>
+          <inertial pos="0 0 0.0325" mass="0.012" diaginertia="0.000006 0.000006 0.000001"/>
+          <geom name="conrod_geom_l" class="mech_visual" mesh="m_conrod" material="mat_carbon"/>
+        </body>
+      </body>
+
+      <!-- Flapping Shoulder Rocker (0 deg at qpos=0? Start at TDC +27.5 deg via initial wing euler) -->
+      <body name="rocker_l" pos="0.012000 0.050000 0.000000">
+        <joint name="rocker_l_joint" type="hinge" axis="1 0 0"/>
+        <inertial pos="0 0.020 -0.005" mass="0.015" diaginertia="0.00002 0.00001 0.00002"/>
+        <geom name="rocker_cuff_l" class="mech_visual" mesh="m_rocker_l" material="mat_alu"/>
+
+        <!-- Stepped Inner Wing (tilted +27.5 deg at qpos=0 TDC so flap = +27.5 + q_rocker; Active Root Twist Servo) -->
+        <body name="wing_inner_l" pos="0 0.0250 0" euler="0.479965 0 0">
+          <joint name="twist_l_joint" type="hinge" axis="0 1 0" range="-0.21 0.21" limited="true" damping="0.08"/>
+          <inertial pos="-0.052 0.140 0" mass="0.048" diaginertia="0.0012 0.0002 0.0013"/>
+          <geom name="wing_in_geom_l" class="mech_visual" mesh="m_wing_in_l" material="mat_wing_brown"/>
+
+          <!-- Passive/Actuated Leading-Edge Alula Slot (y = 225 mm) -->
+          <body name="alula_l" pos="0.0130 0.2100 0.006">
+            <joint name="alula_l_joint" type="hinge" axis="0 1 0" range="0 0.44" limited="true" damping="0.02"/>
+            <inertial pos="0 0.030 0" mass="0.004" diaginertia="0.00001 0.00001 0.00001"/>
+            <geom name="alula_geom_l" class="mech_visual" mesh="m_alula_l" material="mat_wing_tan"/>
+          </body>
+
+          <!-- RoboFalcon Wrist-Fold Hinge -> Outer Wing + P6-P10 Separated Primary Feathers -->
+          <body name="wing_outer_l" pos="-0.0120 0.2800 0">
+            <joint name="wrist_fold_l_joint" type="hinge" axis="0 0 -1" range="0 0.50" limited="true" damping="0.12"/>
+            <inertial pos="-0.04 0.175 0" mass="0.032" diaginertia="0.0016 0.00015 0.0017"/>
+            <geom name="wrist_cap_l" type="cylinder" size="0.006 0.007" pos="0 0 0" material="mat_ti" contype="0" conaffinity="0" group="1"/>
+            <geom name="wing_out_geom_l" class="mech_visual" mesh="m_wing_out_l" material="mat_wing_tip"/>
+          </body>
+        </body>
+      </body>
+      <!-- ==================== R POWERTRAIN + MORPHING WING ==================== -->
+      <geom name="firewall_r" type="box" size="0.0015 0.0220 0.0365" pos="0.008000 -0.030000 -0.0595" material="mat_carbon" contype="0" conaffinity="0" group="1"/>
+      <geom name="mount_flange_r" type="cylinder" size="0.0145 0.0020" euler="0 1.5707963 0" pos="0.008000 -0.028000 -0.028857" material="mat_alu" contype="0" conaffinity="0" group="1"/>
+      <geom name="mount_lug_r" type="box" size="0.0015 0.0085 0.0055" pos="0.008000 -0.036000 -0.028857" material="mat_alu" contype="0" conaffinity="0" group="1"/>
+      <geom name="stator_r" type="mesh" mesh="m_motor_stator" material="mat_copper" pos="0.002500 -0.028000 -0.028857" contype="0" conaffinity="0" group="1"/>
+      <geom name="post_mot_r" type="cylinder" size="0.0040 0.0015" euler="0 1.5707963 0" pos="0.008000 -0.042000 -0.028857" contype="0" conaffinity="0" group="1" material="mat_ti"/>
+      <geom name="brg_lay_r" type="cylinder" size="0.0042 0.0015" euler="0 1.5707963 0" pos="0.006750 -0.016500 -0.042705" contype="0" conaffinity="0" group="1" material="mat_alu"/>
+      <geom name="brg_o2_r" type="cylinder" size="0.0055 0.0043" euler="0 1.5707963 0" pos="0.003750 -0.010084 -0.065000" contype="0" conaffinity="0" group="1" material="mat_alu"/>
+      <geom name="sh_col_r" type="box" size="0.0030 0.0045 0.0490" pos="-0.020000 -0.050000 -0.0490" material="mat_carbon" contype="0" conaffinity="0" group="1"/>
+      <geom name="sh_brg_r" type="cylinder" size="0.0048 0.0025" euler="0 1.5707963 0" pos="-0.017500 -0.050000 0.000000" contype="0" conaffinity="0" group="1" material="mat_alu"/>
+      <geom name="pin_o4_r" type="cylinder" size="0.0026 0.0045" euler="0 1.5707963 0" pos="-0.012000 -0.050000 0.000000" material="mat_steel" contype="0" conaffinity="0" group="1"/>
+
+      <body name="motor_r" pos="0.002500 -0.028000 -0.028857">
+        <joint name="motor_r_joint" type="hinge" axis="-1 0 0"/>
+        <inertial pos="0.016 0 0" mass="0.022" diaginertia="0.000014 0.000010 0.000010"/>
+        <geom name="bell_r" class="mech_visual" mesh="m_motor_bell" material="mat_bell"/>
+        <geom name="mshaft_r" class="mech_visual" mesh="m_motor_shaft" material="mat_steel"/>
+        <geom name="g12_r" class="mech_visual" mesh="m_g12" material="mat_brass" euler="-0.877744 0 0"/>
+      </body>
+
+      <body name="layshaft_r" pos="-0.004500 -0.016500 -0.042705">
+        <joint name="layshaft_r_joint" type="hinge" axis="-1 0 0"/>
+        <inertial pos="0.0035 0 0" mass="0.015" diaginertia="0.000007 0.000004 0.000004"/>
+        <geom name="lay_rod_r" type="cylinder" size="0.0020 0.0075" euler="0 1.5707963 0" pos="0.003500 0 0" material="mat_steel" contype="0" conaffinity="0" group="1"/>
+        <geom name="g60_r" class="mech_visual" mesh="m_g60" material="mat_pom" pos="0.007000 0 0" euler="2.316209 0 0"/>
+        <geom name="g10_r" class="mech_visual" mesh="m_g10" material="mat_steel" pos="0 0 0" euler="-1.290593 0 0"/>
+      </body>
+
+      <body name="crank_r" pos="-0.012000 -0.010084 -0.065000">
+        <joint name="crank_r_joint" type="hinge" axis="-1 0 0"/>
+        <inertial pos="0.004 0 -0.008" mass="0.024" diaginertia="0.000016 0.000011 0.000011"/>
+        <geom name="crk_rod_r" type="cylinder" size="0.0040 0.0080" euler="0 1.5707963 0" pos="0.003750 0 0" material="mat_steel" contype="0" conaffinity="0" group="1"/>
+        <geom name="g48_r" class="mech_visual" mesh="m_g48" material="mat_alu" pos="0.007500 0 0" euler="1.916450 0 0"/>
+        <geom name="crk_arm_r" class="mech_visual" mesh="m_crank" material="mat_ti"/>
+        <body name="conrod_r" pos="0 0 -0.020779">
+          <joint name="conrod_r_joint" type="hinge" axis="-1 0 0"/>
+          <inertial pos="0 0 0.0325" mass="0.012" diaginertia="0.000006 0.000006 0.000001"/>
+          <geom name="conrod_geom_r" class="mech_visual" mesh="m_conrod" material="mat_carbon"/>
+        </body>
+      </body>
+
+      <!-- Flapping Shoulder Rocker (0 deg at qpos=0? Start at TDC +27.5 deg via initial wing euler) -->
+      <body name="rocker_r" pos="-0.012000 -0.050000 0.000000">
+        <joint name="rocker_r_joint" type="hinge" axis="-1 0 0"/>
+        <inertial pos="0 -0.020 -0.005" mass="0.015" diaginertia="0.00002 0.00001 0.00002"/>
+        <geom name="rocker_cuff_r" class="mech_visual" mesh="m_rocker_r" material="mat_alu"/>
+
+        <!-- Stepped Inner Wing (tilted +27.5 deg at qpos=0 TDC so flap = +27.5 + q_rocker; Active Root Twist Servo) -->
+        <body name="wing_inner_r" pos="0 -0.0250 0" euler="-0.479965 0 0">
+          <joint name="twist_r_joint" type="hinge" axis="0 -1 0" range="-0.21 0.21" limited="true" damping="0.08"/>
+          <inertial pos="-0.028 -0.140 0" mass="0.048" diaginertia="0.0012 0.0002 0.0013"/>
+          <geom name="wing_in_geom_r" class="mech_visual" mesh="m_wing_in_r" material="mat_wing_brown"/>
+
+          <!-- Passive/Actuated Leading-Edge Alula Slot (y = 225 mm) -->
+          <body name="alula_r" pos="0.0370 -0.2100 0.006">
+            <joint name="alula_r_joint" type="hinge" axis="0 -1 0" range="0 0.44" limited="true" damping="0.02"/>
+            <inertial pos="0 -0.030 0" mass="0.004" diaginertia="0.00001 0.00001 0.00001"/>
+            <geom name="alula_geom_r" class="mech_visual" mesh="m_alula_r" material="mat_wing_tan"/>
+          </body>
+
+          <!-- RoboFalcon Wrist-Fold Hinge -> Outer Wing + P6-P10 Separated Primary Feathers -->
+          <body name="wing_outer_r" pos="0.0120 -0.2800 0">
+            <joint name="wrist_fold_r_joint" type="hinge" axis="0 0 1" range="0 0.50" limited="true" damping="0.12"/>
+            <inertial pos="-0.04 -0.175 0" mass="0.032" diaginertia="0.0016 0.00015 0.0017"/>
+            <geom name="wrist_cap_r" type="cylinder" size="0.006 0.007" pos="0 0 0" material="mat_ti" contype="0" conaffinity="0" group="1"/>
+            <geom name="wing_out_geom_r" class="mech_visual" mesh="m_wing_out_r" material="mat_wing_tip"/>
+          </body>
+        </body>
+      </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <tendon>
+    <spatial name="xt60_red_lead" width="0.0018" material="mat_wire_red">
+      <site site="bat_xt60_pos"/>
+      <site site="cable_loop_pos"/>
+      <site site="esc_pad_pos"/>
+    </spatial>
+    <spatial name="xt60_blk_lead" width="0.0018" material="mat_wire_blk">
+      <site site="bat_xt60_neg"/>
+      <site site="cable_loop_neg"/>
+      <site site="esc_pad_neg"/>
+    </spatial>
+  </tendon>
+
+    <equality>
+    <joint name="eq_s1_l" joint1="layshaft_l_joint" joint2="motor_l_joint" polycoef="0 -0.2000000000000000 0 0 0"/>
+    <joint name="eq_s2_l" joint1="crank_l_joint" joint2="layshaft_l_joint" polycoef="0 -0.20833333333333334 0 0 0"/>
+    <joint name="eq_s1_r" joint1="layshaft_r_joint" joint2="motor_r_joint" polycoef="0 -0.2000000000000000 0 0 0"/>
+    <joint name="eq_s2_r" joint1="crank_r_joint" joint2="layshaft_r_joint" polycoef="0 -0.20833333333333334 0 0 0"/>
+    <connect name="eq_pin_b_l" body1="conrod_l" body2="rocker_l" anchor="0 0 0.065000"/>
+    <connect name="eq_pin_b_r" body1="conrod_r" body2="rocker_r" anchor="0 0 0.065000"/>
+    <!-- Symmetric L/R Morphing Coupling (single UI slider drives both Left & Right seamlessly!) -->
+    <joint name="eq_fold_sym" joint1="wrist_fold_r_joint" joint2="wrist_fold_l_joint" polycoef="0 1 0 0 0"/>
+    <joint name="eq_alula_sym" joint1="alula_r_joint" joint2="alula_l_joint" polycoef="0 1 0 0 0"/>
+  </equality>
+
+  <!-- Native MuJoCo Control Sliders (0-4 read by Python; 5-9 real servo position actuators!) -->
+  <actuator>
+    <general name="Throttle (0..1)" joint="motor_l_joint" gainprm="0 0 0" ctrllimited="true" ctrlrange="0 1"/>
+    <general name="Airspeed_mps (0..14)" joint="motor_l_joint" gainprm="0 0 0" ctrllimited="true" ctrlrange="0 14"/>
+    <general name="Roll_Diff (-0.3..0.3)" joint="motor_l_joint" gainprm="0 0 0" ctrllimited="true" ctrlrange="-0.30 0.30"/>
+    <general name="Feather_Splay (0..1)" joint="motor_l_joint" gainprm="0 0 0" ctrllimited="true" ctrlrange="0 1"/>
+    <general name="SlowMo (0.05..1)" joint="motor_l_joint" gainprm="0 0 0" ctrllimited="true" ctrlrange="0.05 1.0"/>
+
+    <position name="Battery_CG_m (-14..+14mm)" joint="battery_slide_joint" kp="1600" kv="32" ctrllimited="true" ctrlrange="-0.014 0.014"/>
+    <position name="Wrist_Fold (0..0.48rad)" joint="wrist_fold_l_joint" kp="12.0" kv="0.8" ctrllimited="true" ctrlrange="0 0.48"/>
+    <position name="Root_Twist_L (-0.2..0.2)" joint="twist_l_joint" kp="6.0" kv="0.4" ctrllimited="true" ctrlrange="-0.20 0.20"/>
+    <position name="Root_Twist_R (-0.2..0.2)" joint="twist_r_joint" kp="6.0" kv="0.4" ctrllimited="true" ctrlrange="-0.20 0.20"/>
+    <position name="Alula_Slot (0..0.44rad)" joint="alula_l_joint" kp="3.5" kv="0.25" ctrllimited="true" ctrlrange="0 0.44"/>
+    <position name="Tail_Trim (-0.44..+0.44)" joint="tail_pitch_joint" kp="4.5" kv="0.30" ctrllimited="true" ctrlrange="-0.44 0.44"/>
+  </actuator>
+</mujoco>

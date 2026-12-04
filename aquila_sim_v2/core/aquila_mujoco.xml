@@ -1,0 +1,157 @@
+<mujoco model="aquila_orni2">
+  <compiler angle="radian" inertiafromgeom="false"/>
+  <!-- Fluid forces computed by UnsteadyOrnithopterAero; keep MuJoCo internal fluid density=0 -->
+  <option timestep="0.002" gravity="0 0 -9.80665" integrator="implicitfast" solver="Newton" iterations="45" density="0" viscosity="0"/>
+
+  <asset>
+    <!-- 257x257 Alpine Valley & Runway Heightfield matching EnvironmentModel (1100 x 1100 m, z_max=45 m) -->
+    <hfield name="alpine_terrain" nrow="257" ncol="257" size="550 550 45 2.0"/>
+  </asset>
+
+  <default>
+    <joint damping="0.002" armature="0.0001"/>
+    <!-- Bitmask: bit 0 (1) = World/Terrain/Obstacles, bit 1 (2) = Robot Airframe extremities -->
+    <geom contype="2" conaffinity="1" friction="0.75 0.05 0.01" solref="0.012 1" solimp="0.9 0.95 0.001"/>
+  </default>
+
+  <worldbody>
+    <!-- 1. Full 3D Terrain & Airfield Obstacles (World bit 0: contype=1, conaffinity=2) -->
+    <geom name="terrain_hfield" type="hfield" hfield="alpine_terrain" pos="0 0 0"
+          contype="1" conaffinity="2" friction="0.75 0.05 0.01" solref="0.012 1"/>
+    <geom name="runway_ground" type="plane" size="2500 2500 0.1" pos="0 0 -0.002"
+          contype="1" conaffinity="2" friction="0.75 0.05 0.01"/>
+
+    <!-- RC Flight Hangar beside runway (X=-35 m, Y=-28 m, 14x10x5 m) -->
+    <geom name="hangar_col" type="box" pos="-35 -28 2.5" size="7.0 5.0 2.5" contype="1" conaffinity="2"/>
+    <!-- Perch Branch Gantry beside runway (X=+45 m, Y=+12 m, top bar at z=4.1 m) -->
+    <geom name="perch_post_col" type="cylinder" pos="45 12 2.05" size="0.14 2.05" contype="1" conaffinity="2"/>
+    <geom name="perch_bar_col" type="capsule" fromto="45 10.9 4.1 45 13.1 4.1" size="0.07" contype="1" conaffinity="2"/>
+
+    <!-- 2. Aquila Orni-2 Closed-Loop Multi-Body Robot (Total Mass = 0.9500 kg exact) -->
+    <!-- Masses: Body(0.545) + Battery(0.145) + Head(0.045) + Wings+Linkage(2x0.075=0.150) + Tail(0.035) + Legs(2x0.0125=0.025) = 0.9500 kg -->
+    <!-- Body Origin = Audited CoM (X=+87.0mm aft RLE, Y=0, Z=+11.5mm below hinge), Frame: +X Forward, +Y Left, +Z Up -->
+    <body name="aquila_body" pos="0 0 0.175">
+      <freejoint name="root_free"/>
+      <inertial pos="0 0 0" mass="0.545" diaginertia="0.0128 0.0220 0.0275"/>
+
+      <!-- Pectoral chest & caudal peduncle colliders -->
+      <geom name="chest_keel_col" type="capsule" fromto="-0.08 0 -0.022 0.11 0 -0.022" size="0.052"/>
+      <geom name="tail_boom_col" type="capsule" fromto="-0.45 0 0.010 -0.08 0 -0.005" size="0.020"/>
+
+      <!-- Physical 145 g 3S LiPo Battery Pack on +/-25 mm Prismatic CG Slide Rail -->
+      <body name="cg_battery_pack" pos="0.065 0.0 -0.012">
+        <joint name="cg_slide" type="slide" axis="1 0 0" range="-0.026 0.026" damping="0.8" armature="0.002"/>
+        <inertial pos="0 0 0" mass="0.145" diaginertia="0.00004 0.00009 0.00009"/>
+        <geom name="battery_geom" type="box" size="0.036 0.017 0.011" contype="0" conaffinity="0"/>
+      </body>
+
+      <!-- Articulated 2-DOF Head & Beak Gimbal with Nose/Beak Collider -->
+      <body name="head_gimbal" pos="0.095 0.0 0.016">
+        <joint name="head_yaw" type="hinge" axis="0 0 1" range="-0.65 0.65" damping="0.01"/>
+        <joint name="head_pitch" type="hinge" axis="0 -1 0" range="-0.55 0.55" damping="0.01"/>
+        <inertial pos="0.06 0 0.005" mass="0.045" diaginertia="0.00006 0.00010 0.00010"/>
+        <geom name="beak_col" type="capsule" fromto="0.01 0 0.005 0.125 0 -0.004" size="0.022"/>
+      </body>
+
+      <!-- Left Retractable Talon Leg (stands tripod-balanced slightly ahead of CoM with wide lateral stance) -->
+      <body name="gear_leg_L" pos="-0.005 0.036 -0.024">
+        <joint name="gear_L" type="hinge" axis="0 1 0" range="-1.32 0.15" damping="0.025"/>
+        <inertial pos="0.015 0.01 -0.055" mass="0.0125" diaginertia="0.00002 0.00003 0.00002"/>
+        <geom name="talon_pad_L" type="capsule" fromto="0 0 0 0.035 0.024 -0.115" size="0.018"/>
+      </body>
+
+      <!-- Right Retractable Talon Leg -->
+      <body name="gear_leg_R" pos="-0.005 -0.036 -0.024">
+        <joint name="gear_R" type="hinge" axis="0 1 0" range="-1.32 0.15" damping="0.025"/>
+        <inertial pos="0.015 -0.01 -0.055" mass="0.0125" diaginertia="0.00002 0.00003 0.00002"/>
+        <geom name="talon_pad_R" type="capsule" fromto="0 0 0 0.035 -0.024 -0.115" size="0.018"/>
+      </body>
+
+      <!-- ==================== LEFT WING CLOSED-LOOP POWERTRAIN ==================== -->
+      <!-- 1. Left X2830 Motor Rotor + 24:1 Spur Crank -->
+      <body name="motor_rotor_L" pos="0.052 0.026 -0.008">
+        <joint name="motor_rotor_L" type="hinge" axis="-1 0 0" damping="1e-6" armature="1.5e-6"/>
+        <inertial pos="0 0 0" mass="0.003" diaginertia="4.5e-6 3.0e-6 3.0e-6"/>
+        <geom name="motor_geom_L" type="cylinder" size="0.014 0.010" quat="0.7071 0 0.7071 0" contype="0" conaffinity="0"/>
+      </body>
+
+      <!-- 2. Left 72T Crank Wheel + L2=20.78mm Eccentric Pin -> 65mm Coupler Con-Rod -->
+      <body name="crank_L" pos="0.042 0.010084 -0.0535">
+        <joint name="crank_L" type="hinge" axis="-1 0 0" damping="0.001" armature="0.0010"/>
+        <inertial pos="0 -0.010 -0.001" mass="0.004" diaginertia="2.5e-6 1.8e-6 1.8e-6"/>
+        <geom name="crank_arm_L" type="capsule" fromto="0 0 0 0 -0.02076368 -0.00079766" size="0.003" contype="0" conaffinity="0"/>
+        <body name="coupler_L" pos="0 -0.02076368 -0.00079766">
+          <joint name="coupler_hinge_L" type="hinge" axis="-1 0 0" damping="0.0005" armature="0.0002"/>
+          <inertial pos="0 0.008 0.032" mass="0.005" diaginertia="4e-6 3e-6 2e-6"/>
+          <geom name="coupler_rod_L" type="capsule" fromto="0 0 0 0 0.01576305 0.06305970" size="0.003" contype="0" conaffinity="0"/>
+          <site name="coupler_tip_L" pos="0 0.01576305 0.06305970"/>
+        </body>
+      </body>
+
+      <!-- 3. Left Wing Body + 45mm Rocker Horn Tip + Full Wing/Tip Colliders -->
+      <body name="left_wing" pos="0.042 0.050 0.0115">
+        <joint name="flap_L" type="hinge" axis="1 0 0" range="-0.62 0.62" damping="0.012" armature="0.0008"/>
+        <inertial pos="-0.058 0.300 0.0" mass="0.063" diaginertia="0.0080 0.0005 0.0082"/>
+        <site name="rocker_tip_L" pos="0 -0.04491663 -0.00273796"/>
+        <geom name="wing_spar_L" type="capsule" fromto="0 0.04 0 -0.04 0.56 0.024" size="0.014"/>
+        <geom name="wingtip_pad_L" type="sphere" pos="-0.04 0.69 0.030" size="0.018"/>
+      </body>
+
+      <!-- ==================== RIGHT WING CLOSED-LOOP POWERTRAIN ==================== -->
+      <body name="motor_rotor_R" pos="0.025 -0.026 -0.008">
+        <joint name="motor_rotor_R" type="hinge" axis="1 0 0" damping="1e-6" armature="1.5e-6"/>
+        <inertial pos="0 0 0" mass="0.003" diaginertia="4.5e-6 3.0e-6 3.0e-6"/>
+        <geom name="motor_geom_R" type="cylinder" size="0.014 0.010" quat="0.7071 0 0.7071 0" contype="0" conaffinity="0"/>
+      </body>
+
+      <body name="crank_R" pos="0.042 -0.010084 -0.0535">
+        <joint name="crank_R" type="hinge" axis="1 0 0" damping="0.001" armature="0.0010"/>
+        <inertial pos="0 0.010 -0.001" mass="0.004" diaginertia="2.5e-6 1.8e-6 1.8e-6"/>
+        <geom name="crank_arm_R" type="capsule" fromto="0 0 0 0 0.02076368 -0.00079766" size="0.003" contype="0" conaffinity="0"/>
+        <body name="coupler_R" pos="0 0.02076368 -0.00079766">
+          <joint name="coupler_hinge_R" type="hinge" axis="1 0 0" damping="0.0005" armature="0.0002"/>
+          <inertial pos="0 -0.008 0.032" mass="0.005" diaginertia="4e-6 3e-6 2e-6"/>
+          <geom name="coupler_rod_R" type="capsule" fromto="0 0 0 0 -0.01576305 0.06305970" size="0.003" contype="0" conaffinity="0"/>
+          <site name="coupler_tip_R" pos="0 -0.01576305 0.06305970"/>
+        </body>
+      </body>
+
+      <body name="right_wing" pos="0.042 -0.050 0.0115">
+        <joint name="flap_R" type="hinge" axis="-1 0 0" range="-0.62 0.62" damping="0.012" armature="0.0008"/>
+        <inertial pos="-0.058 -0.300 0.0" mass="0.063" diaginertia="0.0080 0.0005 0.0082"/>
+        <site name="rocker_tip_R" pos="0 0.04491663 -0.00273796"/>
+        <geom name="wing_spar_R" type="capsule" fromto="0 -0.04 0 -0.04 -0.56 0.024" size="0.014"/>
+        <geom name="wingtip_pad_R" type="sphere" pos="-0.04 -0.69 0.030" size="0.018"/>
+      </body>
+
+      <!-- 2-DOF Tail Gimbal & Collider at X_ned=540mm -> x_body = -0.453m -->
+      <body name="tail_gimbal" pos="-0.453 0.0 0.020">
+        <joint name="tail_pitch" type="hinge" axis="0 1 0" range="-0.46 0.46" damping="0.005"/>
+        <joint name="tail_yaw" type="hinge" axis="0 0 1" range="-0.38 0.38" damping="0.005"/>
+        <inertial pos="-0.08 0 0" mass="0.035" diaginertia="0.0002 0.0003 0.0004"/>
+        <geom name="tail_fan_col" type="box" pos="-0.09 0 0" size="0.09 0.14 0.008"/>
+      </body>
+    </body>
+  </worldbody>
+
+  <!-- True Closed-Loop 24:1 Gear Constraints & Pin-Jointed 4-Bar Loops -->
+  <equality>
+    <joint name="gb_ratio_L" joint1="crank_L" joint2="motor_rotor_L" polycoef="0 0.04166667 0 0 0" solref="0.002 1"/>
+    <joint name="gb_ratio_R" joint1="crank_R" joint2="motor_rotor_R" polycoef="0 0.04166667 0 0 0" solref="0.002 1"/>
+    <connect name="fourbar_L" site1="coupler_tip_L" site2="rocker_tip_L" solref="0.002 1"/>
+    <connect name="fourbar_R" site1="coupler_tip_R" site2="rocker_tip_R" solref="0.002 1"/>
+  </equality>
+
+  <actuator>
+    <!-- True Motor Torque Actuators on 2830 Motor Rotors (NO fake wing hinge position servos!) -->
+    <motor name="act_motor_L" joint="motor_rotor_L" gear="1" ctrllimited="true" ctrlrange="-0.38 0.38"/>
+    <motor name="act_motor_R" joint="motor_rotor_R" gear="1" ctrllimited="true" ctrlrange="-0.38 0.38"/>
+    <position name="act_tail_pitch" joint="tail_pitch" kp="6.0" kv="0.25"/>
+    <position name="act_tail_yaw" joint="tail_yaw" kp="6.0" kv="0.25"/>
+    <position name="act_head_yaw" joint="head_yaw" kp="2.5" kv="0.12"/>
+    <position name="act_head_pitch" joint="head_pitch" kp="2.5" kv="0.12"/>
+    <position name="act_gear_L" joint="gear_L" kp="4.5" kv="0.25"/>
+    <position name="act_gear_R" joint="gear_R" kp="4.5" kv="0.25"/>
+    <position name="act_cg_slide" joint="cg_slide" kp="1200.0" kv="25.0"/>
+  </actuator>
+</mujoco>

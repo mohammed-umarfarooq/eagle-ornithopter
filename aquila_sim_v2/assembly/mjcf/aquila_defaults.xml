@@ -1,0 +1,36 @@
+<mujoco>
+  <compiler angle="radian" inertiafromgeom="false"/>
+  <option timestep="0.0005" gravity="0 0 -9.80665" integrator="implicitfast" iterations="60" tolerance="1e-10"/>
+
+  <visual>
+    <global offwidth="1280" offheight="720"/>
+    <headlight ambient="0.36 0.38 0.42" diffuse="0.72 0.72 0.72" specular="0.30 0.30 0.30"/>
+  </visual>
+
+  <default>
+    <joint damping="0.0" armature="0.0"/>
+    <geom condim="3" friction="0.8 0.01 0.001"/>
+    <equality solref="0.002 1" solimp="0.99 0.999 0.0005"/>
+
+    <default class="mech_visual">
+      <geom type="mesh" contype="0" conaffinity="0" group="1"/>
+    </default>
+    <default class="collision_prim">
+      <geom contype="1" conaffinity="1" group="0"/>
+    </default>
+  </default>
+
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.13 0.16 0.21" rgb2="0.04 0.05 0.07" width="256" height="256"/>
+    <texture name="lab_grid" type="2d" builtin="checker" rgb1="0.21 0.23 0.26" rgb2="0.17 0.19 0.22" width="256" height="256" mark="edge" markrgb="0.33 0.38 0.44"/>
+    <material name="mat_floor" texture="lab_grid" texrepeat="14 14" reflectance="0.10"/>
+    <material name="mat_carbon" rgba="0.12 0.13 0.15 1" specular="0.35" shininess="0.4"/>
+    <material name="mat_alu" rgba="0.54 0.57 0.62 1" specular="0.45" shininess="0.6"/>
+    <material name="mat_brass" rgba="0.86 0.66 0.18 1" specular="0.7" shininess="0.8"/>
+    <material name="mat_pom" rgba="0.82 0.80 0.74 1" specular="0.25" shininess="0.3"/>
+    <material name="mat_steel" rgba="0.52 0.56 0.62 1" specular="0.8" shininess="0.85"/>
+    <material name="mat_ti" rgba="0.46 0.47 0.50 1" specular="0.6" shininess="0.65"/>
+    <material name="mat_copper" rgba="0.78 0.34 0.10 1" specular="0.75" shininess="0.75"/>
+    <material name="mat_bell" rgba="0.15 0.16 0.20 1" specular="0.65" shininess="0.7"/>
+  </asset>
+</mujoco>
